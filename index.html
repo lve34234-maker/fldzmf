@@ -1,0 +1,4789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>링클 — 링크 & 파일 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --bg4: #30363d;
+  --border: #30363d;
+  --border2: #484f58;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --cyan: #58a6ff;
+  --cyan2: #1f6feb;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --purple: #bc8cff;
+  --orange: #ffa657;
+  --radius: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,.4);
+}
+body.light {
+  --bg: #f6f8fa;
+  --bg2: #ffffff;
+  --bg3: #f0f3f6;
+  --bg4: #e1e5ea;
+  --border: #d0d7de;
+  --border2: #b6bec8;
+  --text: #1f2328;
+  --text2: #636c76;
+  --text3: #8c959f;
+  --shadow: 0 8px 32px rgba(0,0,0,.1);
+}
+body.light #authWrap {
+  background: radial-gradient(ellipse at 30% 20%, rgba(31,111,235,.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(188,140,255,.05) 0%, transparent 60%),
+              var(--bg);
+}
+
+/* theme toggle button */
+.themeToggle {
+  background: none; border: none; cursor: pointer;
+  font-size: 16px; padding: 6px 8px; border-radius: 8px;
+  color: var(--text2); transition: .15s; display: flex; align-items: center; gap: 8px;
+  width: 100%;
+}
+.themeToggle:hover { background: var(--bg3); color: var(--text); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+/* ── AUTH ── */
+#authWrap {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 30% 20%, rgba(31,111,235,.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(188,140,255,.08) 0%, transparent 60%),
+              var(--bg);
+}
+.authCard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 36px;
+  width: 400px;
+  box-shadow: var(--shadow);
+}
+.authLogo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.authLogo .logoIcon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 8px;
+}
+.authLogo h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: -0.5px;
+}
+.authLogo p {
+  color: var(--text2);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.tabRow {
+  display: flex;
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 24px;
+}
+.tabBtn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  transition: .2s;
+}
+.tabBtn.active {
+  background: var(--bg4);
+  color: var(--text);
+}
+.formGroup { margin-bottom: 16px; }
+.formGroup label {
+  display: block;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.formGroup input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: .2s;
+}
+.formGroup input:focus {
+  border-color: var(--cyan2);
+  box-shadow: 0 0 0 3px rgba(31,111,235,.2);
+}
+.btnPrimary {
+  width: 100%;
+  padding: 11px;
+  background: var(--cyan2);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: .2s;
+}
+.btnPrimary:hover { background: var(--cyan); }
+.authMsg { font-size: 12px; margin-top: 12px; text-align: center; }
+.authMsg.err { color: var(--red); }
+.authMsg.ok { color: var(--green); }
+
+/* ── LAYOUT ── */
+#appWrap { display: flex; min-height: 100vh; }
+#sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+.sidebarTop {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebarLogo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 18px; font-weight: 700; color: var(--cyan);
+}
+.userInfo {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg3);
+  border-radius: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan2), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.userMeta { flex: 1; overflow: hidden; }
+.userName { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.userRole { font-size: 11px; color: var(--text2); margin-top: 1px; }
+
+.navSection { padding: 12px 8px; }
+.navLabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 0 8px;
+  margin-bottom: 4px;
+}
+.navItem {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: .15s;
+  position: relative;
+}
+.navItem:hover { background: var(--bg3); color: var(--text); }
+.navItem.active { background: rgba(88,166,255,.1); color: var(--cyan); }
+.navItem .badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #fff;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  min-width: 18px;
+  text-align: center;
+}
+.navItem .icon { font-size: 16px; width: 18px; text-align: center; }
+
+.navDivider {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 16px;
+}
+
+.sidebarBottom {
+  margin-top: auto;
+  padding: 12px 8px;
+  border-top: 1px solid var(--border);
+}
+.logoutBtn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 500;
+  transition: .15s;
+  background: none; border: none; width: 100%;
+  font-family: inherit;
+}
+.logoutBtn:hover { background: rgba(248,81,73,.1); }
+
+/* ── MAIN ── */
+#main {
+  margin-left: 240px;
+  flex: 1;
+  padding: 28px 32px;
+  min-height: 100vh;
+}
+.pageHeader {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pageTitle { font-size: 22px; font-weight: 700; }
+.pageSub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: .15s;
+}
+.btn-primary { background: var(--cyan2); color: #fff; border-color: var(--cyan2); }
+.btn-primary:hover { background: var(--cyan); border-color: var(--cyan); }
+.btn-outline { background: transparent; color: var(--text); border-color: var(--border2); }
+.btn-outline:hover { border-color: var(--text2); background: var(--bg3); }
+.btn-danger { background: transparent; color: var(--red); border-color: rgba(248,81,73,.4); }
+.btn-danger:hover { background: rgba(248,81,73,.1); }
+.btn-green { background: rgba(63,185,80,.15); color: var(--green); border-color: rgba(63,185,80,.4); }
+.btn-green:hover { background: rgba(63,185,80,.25); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.cardHead {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cardTitle { font-weight: 600; font-size: 15px; }
+.cardBody { padding: 20px; }
+
+/* ── GRID ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+
+/* ── STAT CARDS ── */
+.statCard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.statIcon {
+  font-size: 24px;
+  background: var(--bg3);
+  padding: 10px;
+  border-radius: 8px;
+}
+.statNum { font-size: 26px; font-weight: 700; line-height: 1; }
+.statLabel { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+/* ── TABLE ── */
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--border);
+}
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: rgba(255,255,255,.02); }
+
+/* ── TAGS / BADGES ── */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-blue { background: rgba(88,166,255,.15); color: var(--cyan); }
+.tag-green { background: rgba(63,185,80,.15); color: var(--green); }
+.tag-red { background: rgba(248,81,73,.15); color: var(--red); }
+.tag-yellow { background: rgba(210,153,34,.15); color: var(--yellow); }
+.tag-purple { background: rgba(188,140,255,.15); color: var(--purple); }
+.tag-orange { background: rgba(255,166,87,.15); color: var(--orange); }
+
+/* ── MODAL ── */
+.modalOverlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 999;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.modalOverlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  width: 500px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  animation: modalIn .2s ease;
+}
+@keyframes modalIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modalHead {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modalTitle { font-size: 16px; font-weight: 700; }
+.modalClose {
+  background: none; border: none; color: var(--text2);
+  font-size: 20px; cursor: pointer; padding: 0 4px;
+  transition: .15s;
+}
+.modalClose:hover { color: var(--text); }
+.modalBody { padding: 20px 24px; }
+.modalFoot {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+
+/* ── SEARCH / FILTER ROW ── */
+.filterRow {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.searchBox {
+  flex: 1;
+  min-width: 180px;
+  padding: 9px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: .2s;
+}
+.searchBox:focus { border-color: var(--cyan2); }
+.selectBox {
+  padding: 9px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ── LINK CARDS ── */
+.linkCard {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  transition: .15s;
+  position: relative;
+}
+.linkCard:hover { border-color: var(--border2); background: #2d333b; }
+.linkTypeIcon {
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.linkMeta { flex: 1; overflow: hidden; }
+.linkTitle { font-weight: 600; font-size: 14px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.linkUrl { color: var(--cyan); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.linkUrl:hover { text-decoration: underline; }
+.linkInfo { font-size: 11px; color: var(--text3); margin-top: 5px; display: flex; gap: 10px; flex-wrap: wrap; }
+.linkActions { display: flex; gap: 6px; flex-shrink: 0; }
+.iconBtn {
+  background: none; border: none;
+  color: var(--text2);
+  cursor: pointer; font-size: 16px;
+  padding: 4px;
+  border-radius: 6px;
+  transition: .15s;
+}
+.iconBtn:hover { color: var(--text); background: var(--bg4); }
+.iconBtn.del:hover { color: var(--red); }
+
+/* ── CHAT ── */
+#chatArea {
+  display: flex; flex-direction: column;
+  height: calc(100vh - 180px);
+}
+.chatMessages {
+  flex: 1; overflow-y: auto;
+  padding: 16px;
+  background: var(--bg3);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.chatMsg { display: flex; gap: 10px; }
+.chatMsg .avatar { width: 28px; height: 28px; font-size: 11px; flex-shrink: 0; }
+.chatMsgContent { flex: 1; }
+.chatMsgMeta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+.chatMsgName { font-weight: 600; font-size: 13px; }
+.chatMsgTime { font-size: 11px; color: var(--text3); }
+.chatMsgText { font-size: 13px; line-height: 1.5; color: var(--text2); }
+.chatInput {
+  display: flex; gap: 10px;
+}
+.chatInput input {
+  flex: 1;
+  padding: 11px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: .2s;
+}
+.chatInput input:focus { border-color: var(--cyan2); }
+.chatSendBtn {
+  padding: 11px 20px;
+  background: var(--cyan2);
+  border: none; border-radius: 10px;
+  color: #fff; font-size: 14px;
+  cursor: pointer; transition: .2s;
+  font-family: inherit;
+}
+.chatSendBtn:hover { background: var(--cyan); }
+
+/* ── TEAM CARD ── */
+.teamCard {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: .15s;
+}
+.teamCard:hover { border-color: var(--border2); transform: translateY(-1px); }
+.teamCard.active { border-color: var(--cyan2); background: rgba(31,111,235,.05); }
+.teamCard.ghost {
+  border-color: rgba(188,140,255,.3);
+  background: rgba(188,140,255,.05);
+  position: relative;
+  overflow: hidden;
+}
+.teamCard.ghost::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(188,140,255,.03) 6px, rgba(188,140,255,.03) 12px);
+  pointer-events: none;
+}
+.teamCard.ghost:hover { border-color: rgba(188,140,255,.6); }
+.teamCard.ghost.active { border-color: var(--purple); background: rgba(188,140,255,.08); }
+.teamCardName { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.teamCardInfo { font-size: 12px; color: var(--text2); }
+
+.ghostTeamBanner {
+  background: linear-gradient(135deg, rgba(188,140,255,.1), rgba(88,166,255,.05));
+  border: 1px solid rgba(188,140,255,.2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px; color: var(--purple);
+}
+.inviteLinkBox {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg3);
+  border: 1px solid rgba(188,140,255,.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+.inviteLinkBox code {
+  flex: 1;
+  font-family: 'Fira Code', monospace;
+  font-size: 11px; color: var(--purple);
+  word-break: break-all; line-height: 1.5;
+}
+.copyLinkBtn {
+  background: rgba(188,140,255,.15);
+  border: 1px solid rgba(188,140,255,.3);
+  border-radius: 6px;
+  color: var(--purple);
+  padding: 6px 12px;
+  font-size: 12px; font-family: inherit; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: .15s; flex-shrink: 0;
+}
+.copyLinkBtn:hover { background: rgba(188,140,255,.25); }
+
+/* ── NOTICE ── */
+.emptyState {
+  text-align: center; padding: 40px 20px;
+  color: var(--text3);
+}
+.emptyState .emptyIcon { font-size: 40px; margin-bottom: 12px; }
+.emptyState p { font-size: 14px; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  transform: translateX(200%);
+  transition: .3s;
+  z-index: 9999;
+  max-width: 300px;
+}
+#toast.show { transform: translateX(0); }
+#toast.ok { border-color: var(--green); color: var(--green); }
+#toast.err { border-color: var(--red); color: var(--red); }
+
+/* ── MEMBER LIST ── */
+.memberItem {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.memberItem:last-child { border-bottom: none; }
+.memberRole { margin-left: auto; }
+
+/* ── REQUEST ITEM ── */
+.reqItem {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.reqActions { margin-left: auto; display: flex; gap: 6px; }
+
+/* ── PAGINATION ── */
+.pagination {
+  display: flex; justify-content: center; gap: 6px;
+  margin-top: 16px;
+}
+.pageBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 12px;
+  transition: .15s;
+}
+.pageBtn:hover, .pageBtn.active { background: var(--cyan2); color: #fff; border-color: var(--cyan2); }
+
+.sectionGap { height: 24px; }
+.inlineFlexGap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ── ADMIN ── */
+.adminUserRow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.adminUserRow:last-child { border-bottom: none; }
+.adminActions { margin-left: auto; display: flex; gap: 6px; }
+
+/* ── NOTIFICATION BELL ── */
+.bellBtn {
+  position: relative;
+  background: none; border: none;
+  color: var(--text2); cursor: pointer;
+  font-size: 18px; padding: 6px 8px;
+  border-radius: 8px; transition: .15s;
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+}
+.bellBtn:hover { background: var(--bg3); color: var(--text); }
+.bellDot {
+  position: absolute;
+  top: 4px; right: 6px;
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid var(--bg2);
+  display: none;
+}
+.bellDot.on { display: block; }
+.bellCount {
+  margin-left: auto;
+  background: var(--red);
+  color: #fff;
+  border-radius: 99px;
+  font-size: 10px; font-weight: 700;
+  padding: 1px 6px;
+  min-width: 18px; text-align: center;
+}
+
+/* ── NOTIFICATION ITEMS ── */
+.notifItem {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: .15s;
+}
+.notifItem:last-child { border-bottom: none; }
+.notifItem.unread { background: rgba(88,166,255,.04); }
+.notifItem.unread:hover { background: rgba(88,166,255,.08); }
+.notifIcon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+.notifBody { flex: 1; }
+.notifTitle { font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+.notifMsg { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.notifTime { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.notifUnreadDot {
+  width: 7px; height: 7px;
+  background: var(--cyan);
+  border-radius: 50%;
+  flex-shrink: 0; margin-top: 6px;
+}
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TABS ── */
+.pageTabs {
+  display: flex; gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.pageTab {
+  padding: 10px 18px;
+  border: none; background: none;
+  color: var(--text2);
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: .15s;
+}
+.pageTab:hover { color: var(--text); }
+.pageTab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+.teamDetailWrap { display: flex; gap: 20px; }
+.teamDetailMain { flex: 1; }
+.teamDetailSide { width: 220px; }
+
+textarea.formInput {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  transition: .2s;
+}
+textarea.formInput:focus { border-color: var(--cyan2); }
+
+/* ── WALLPAPER SYSTEM ── */
+#main {
+  position: relative;
+  overflow-x: hidden;
+}
+#wallpaperLayer {
+  position: fixed;
+  inset: 0 0 0 240px; /* sidebar width */
+  z-index: 0;
+  pointer-events: none;
+  transition: background .6s, opacity .4s;
+}
+#wallpaperCanvas {
+  position: fixed;
+  inset: 0 0 0 240px;
+  z-index: 1;
+  pointer-events: none;
+}
+#main > div { position: relative; z-index: 2; }
+
+/* wallpaper overlay dim */
+.wp-dim::after {
+  content:'';
+  position: fixed;
+  inset: 0 0 0 240px;
+  background: rgba(0,0,0,.45);
+  z-index: 1;
+  pointer-events: none;
+}
+body.light .wp-dim::after { background: rgba(255,255,255,.3); }
+
+/* Wallpaper picker */
+.wpGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+.wpTile {
+  border-radius: 10px;
+  aspect-ratio: 16/10;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: .15s;
+  overflow: hidden;
+  position: relative;
+}
+.wpTile:hover { transform: scale(1.04); }
+.wpTile.active { border-color: var(--cyan); box-shadow: 0 0 0 2px var(--cyan2); }
+.wpTile .wpLabel {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,.55);
+  color: #fff; font-size: 9px; font-weight: 700;
+  padding: 3px 6px; text-align: center;
+}
+.wpTile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Weather animated BG */
+@keyframes rainFall {
+  0%   { transform: translateY(-100vh) translateX(0); opacity:.8; }
+  100% { transform: translateY(100vh)  translateX(30px); opacity:0; }
+}
+@keyframes snowFall {
+  0%   { transform: translateY(-10px) rotate(0deg); opacity:.9; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity:0; }
+}
+@keyframes auroraShift {
+  0%,100% { filter: hue-rotate(0deg) brightness(1); }
+  50%      { filter: hue-rotate(60deg) brightness(1.3); }
+}
+.rain-drop {
+  position: absolute; width: 1px; height: 14px;
+  background: rgba(180,220,255,.6);
+  animation: rainFall linear infinite;
+  border-radius: 2px;
+}
+.snow-flake {
+  position: absolute; border-radius: 50%;
+  background: rgba(255,255,255,.85);
+  animation: snowFall linear infinite;
+}
+
+/* ── LINK PREVIEW ── */
+.linkPreviewPop {
+  position: absolute;
+  z-index: 9999;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  width: 300px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .18s, transform .18s;
+}
+.linkPreviewPop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.lpImage { width: 100%; height: 140px; object-fit: cover; background: var(--bg3); display: block; }
+.lpBody { padding: 12px 14px; }
+.lpFaviconRow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.lpFavicon { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+.lpDomain { font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lpTitle { font-size: 13px; font-weight: 700; line-height: 1.4; margin-bottom: 5px; color: var(--text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.lpDesc { font-size: 11px; color: var(--text2); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.lpLoading { padding: 20px; text-align: center; color: var(--text3); font-size: 12px; }
+
+/* ── TAGS ── */
+.tagPill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 99px;
+  font-size: 10px; font-weight: 600;
+  background: rgba(88,166,255,.12); color: var(--cyan);
+  border: 1px solid rgba(88,166,255,.25);
+  cursor: default;
+}
+.tagPillInput {
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  min-height: 38px; padding: 6px 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; cursor: text;
+}
+.tagPillInput:focus-within { border-color: var(--cyan2); }
+.tagPillInput input {
+  border: none; background: transparent; outline: none;
+  color: var(--text); font-size: 13px; font-family: inherit; min-width: 80px; flex: 1;
+}
+.tagPillRemove { cursor: pointer; opacity: .6; font-size: 10px; }
+.tagPillRemove:hover { opacity: 1; }
+
+/* ── BOOKMARK ── */
+.bookmarkBtn { color: var(--text3) !important; }
+.bookmarkBtn.on { color: #f0ad00 !important; }
+
+/* ── ANNOUNCEMENT ── */
+.announcementBanner {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: linear-gradient(135deg, rgba(212,167,44,.08), rgba(88,166,255,.05));
+  border: 1px solid rgba(212,167,44,.3); border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 14px;
+}
+.announcementBanner .annoIcon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.announcementBanner .annoBody { flex: 1; font-size: 13px; line-height: 1.6; color: var(--text2); }
+.announcementBanner .annoTitle { font-weight: 700; color: var(--text); font-size: 13px; margin-bottom: 3px; }
+
+/* ── APP WIDGETS ── */
+.appGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 12px;
+}
+.appTile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px;
+  padding: 14px 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: .15s;
+  text-align: center;
+  text-decoration: none;
+  position: relative;
+  user-select: none;
+}
+.appTile:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.appTile:active { transform: translateY(0); }
+.appIcon { font-size: 28px; line-height: 1; }
+.appName { font-size: 10px; font-weight: 600; color: var(--text2); line-height: 1.2; word-break: keep-all; }
+.appRemoveBtn {
+  position: absolute; top: 4px; right: 5px;
+  width: 16px; height: 16px;
+  background: rgba(248,81,73,.7); border: none;
+  border-radius: 50%; color: #fff;
+  font-size: 9px; font-weight: 800; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.appGrid.editing .appTile .appRemoveBtn { display: flex; }
+.appGrid.editing .appTile { animation: wobble .5s ease infinite alternate; border-color: rgba(88,166,255,.4); }
+@keyframes wobble {
+  from { transform: rotate(-1deg) scale(.98); }
+  to   { transform: rotate(1deg)  scale(1.02); }
+}
+.addAppTile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px; padding: 14px 8px;
+  background: transparent;
+  border: 2px dashed var(--border);
+  border-radius: 14px; cursor: pointer; transition: .15s;
+  color: var(--text3); font-size: 10px; font-weight: 600;
+}
+.addAppTile:hover { border-color: var(--cyan2); color: var(--cyan); }
+
+/* catalog modal */
+.catalogGrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px;
+  max-height: 400px; overflow-y: auto;
+}
+.catalogTile {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 12px 6px; border-radius: 12px;
+  border: 2px solid var(--border); background: var(--bg3);
+  cursor: pointer; transition: .15s; text-align: center;
+}
+.catalogTile:hover { border-color: var(--cyan2); background: rgba(88,166,255,.05); }
+.catalogTile.pinned { border-color: var(--cyan); background: rgba(88,166,255,.1); }
+.catalogTile.pinned::after { content:'✓'; position:absolute; top:4px;right:6px; font-size:10px; color:var(--cyan); font-weight:800; }
+.catalogTile { position:relative; }
+.catIcon { font-size: 26px; }
+.catName { font-size: 10px; font-weight: 600; color: var(--text2); line-height: 1.2; }
+
+/* ── CONTACT INFO ── */
+.contactChip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: .15s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.contactChip:hover { opacity: .8; transform: translateY(-1px); }
+.chip-kakao { background: rgba(255,220,0,.15); color: #c8a400; border-color: rgba(255,220,0,.4); }
+.chip-phone { background: rgba(63,185,80,.12); color: #3fb950; border-color: rgba(63,185,80,.3); }
+.visTag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg4);
+  color: var(--text3);
+  font-weight: 500;
+}
+
+/* ── BAN ── */
+.banCard {
+  background: rgba(248,81,73,.06);
+  border: 1px solid rgba(248,81,73,.25);
+  border-radius: 12px;
+  padding: 32px 28px;
+  text-align: center;
+  max-width: 440px;
+  margin: 60px auto;
+}
+.banIcon { font-size: 56px; margin-bottom: 14px; }
+.banTitle { font-size: 20px; font-weight: 800; color: var(--red); margin-bottom: 10px; }
+.banMsg { font-size: 13px; color: var(--text2); line-height: 1.75; }
+.banExpiry { display:inline-block;margin-top:14px;padding:6px 18px;background:rgba(248,81,73,.1);border-radius:99px;font-size:12px;color:var(--red);font-weight:700; }
+.tag-red2 { background:rgba(248,81,73,.12);color:var(--red);border:1px solid rgba(248,81,73,.28); }
+
+.hidden { display: none !important; }
+
+/* ── BADGES ── */
+.badgeList { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-verified  { background:rgba(88,166,255,.15); color:#58a6ff; border-color:rgba(88,166,255,.3); }
+.badge-vip       { background:rgba(210,153,34,.15); color:#d29922; border-color:rgba(210,153,34,.3); }
+.badge-star      { background:rgba(255,214,0,.12);  color:#ffd700; border-color:rgba(255,214,0,.3); }
+.badge-hot       { background:rgba(255,100,50,.15); color:#ff6432; border-color:rgba(255,100,50,.3); }
+.badge-diamond   { background:rgba(88,222,255,.15); color:#58deff; border-color:rgba(88,222,255,.3); }
+.badge-sheriff   { background:rgba(63,185,80,.15);  color:#3fb950; border-color:rgba(63,185,80,.3); }
+.badge-merit     { background:rgba(188,140,255,.15);color:#bc8cff; border-color:rgba(188,140,255,.3); }
+.badge-passion   { background:linear-gradient(135deg,rgba(255,100,50,.15),rgba(255,170,0,.15)); color:#ff8c32; border-color:rgba(255,140,0,.35); }
+.badge-company   { background:rgba(88,166,255,.12); color:#4a9eff; border-color:rgba(88,166,255,.35); }
+.badge-business  { background:rgba(63,185,80,.12);  color:#2ea043; border-color:rgba(63,185,80,.35); }
+.badge-creator   { background:rgba(255,130,200,.15);color:#ff6ab0; border-color:rgba(255,130,200,.35); }
+.badge-official  { background:rgba(0,180,255,.13);  color:#00b0ff; border-color:rgba(0,180,255,.35); }
+
+/* ── BADGE PICKER ── */
+.badgePicker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.badgePickBtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 12px; font-weight: 600; font-family: inherit;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: .15s;
+  background: var(--bg3);
+}
+.badgePickBtn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.badgePickBtn.has { border-color: currentColor; }
+
+/* ── SEARCH ── */
+#globalSearchBar {
+  position: relative;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+#globalSearchBar input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: .2s;
+}
+#globalSearchBar input:focus { border-color: var(--cyan2); }
+#globalSearchBar .searchIcon {
+  position: absolute;
+  left: 26px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  pointer-events: none;
+}
+.searchResultSection { margin-bottom: 20px; }
+.searchResultSection .sectionTitle {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  color: var(--text3); text-transform: uppercase;
+  padding: 0; margin-bottom: 10px;
+}
+.searchResultItem {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: .15s;
+}
+.searchResultItem:hover { border-color: var(--border2); background: #2d333b; }
+.searchResultIcon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.searchResultTitle { font-weight: 600; font-size: 13px; }
+.searchResultSub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+@media (max-width: 768px) {
+  #sidebar { width: 60px; }
+  .navItem span, .navLabel, .userMeta, .sidebarLogo span { display: none; }
+  #main { margin-left: 60px; padding: 16px; }
+  .teamDetailWrap { flex-direction: column; }
+  .teamDetailSide { width: 100%; }
+  .grid3 { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+
+/* ── LANGUAGE SELECTOR ── */
+#langSelectWrap {
+  position: absolute;
+  top: 16px; right: 20px;
+  z-index: 10;
+  display: flex; align-items: center; gap: 8px;
+}
+.langSelect {
+  padding: 6px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ── CANVA POST VIEWER ── */
+.canvaPostModal { max-width: 800px; width: 95vw; }
+.canvaPostEmbed {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: none;
+  border-radius: 8px;
+  background: var(--bg3);
+}
+.canvaPostCard {
+  background: linear-gradient(135deg, rgba(118,56,255,.08), rgba(255,56,100,.08));
+  border: 1px solid rgba(118,56,255,.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+  transition: .15s;
+}
+.canvaPostCard:hover { border-color: rgba(118,56,255,.5); background: rgba(118,56,255,.12); }
+.canvaBadge {
+  background: linear-gradient(135deg,#7638ff,#ff3864);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* ── TRANSLATE CHIP ── */
+.translateBtn {
+  font-size: 10px;
+  color: var(--cyan);
+  background: rgba(88,166,255,.1);
+  border: 1px solid rgba(88,166,255,.25);
+  border-radius: 99px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: .15s;
+  font-family: inherit;
+  margin-left: 4px;
+}
+.translateBtn:hover { background: rgba(88,166,255,.2); }
+.translatedText {
+  font-size: 12px;
+  color: var(--cyan);
+  margin-top: 4px;
+  font-style: italic;
+  padding: 4px 8px;
+  background: rgba(88,166,255,.07);
+  border-left: 2px solid var(--cyan);
+  border-radius: 0 4px 4px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- FIRST RUN SETUP -->
+<div id="setupWrap" style="display:none;min-height:100vh;align-items:center;justify-content:center;background:var(--bg1)">
+  <div class="authCard" style="max-width:420px">
+    <div class="authLogo">
+      <span class="logoIcon">🔗</span>
+      <h1>링클 초기 설정</h1>
+      <p>최초 실행입니다. 관리자 계정을 직접 설정하세요.</p>
+    </div>
+    <div style="background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.2);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:12px;color:var(--cyan);line-height:1.7">
+      🔐 아이디와 비밀번호는 코드에 저장되지 않습니다.<br>
+      비밀번호는 SHA-256으로 해시 처리되어 브라우저에만 보관됩니다.
+    </div>
+    <div class="formGroup">
+      <label>관리자 아이디 (영문+숫자 4~20자)</label>
+      <input type="text" id="setupId" placeholder="아이디 입력" autocomplete="new-password" />
+    </div>
+    <div class="formGroup">
+      <label>닉네임</label>
+      <input type="text" id="setupNick" placeholder="닉네임 입력" />
+    </div>
+    <div class="formGroup">
+      <label>비밀번호 (8자 이상)</label>
+      <input type="password" id="setupPw" placeholder="비밀번호 입력" autocomplete="new-password" />
+    </div>
+    <div class="formGroup">
+      <label>비밀번호 확인</label>
+      <input type="password" id="setupPw2" placeholder="비밀번호 재입력" onkeydown="if(event.key==='Enter')submitSetup()" />
+    </div>
+    <button class="btnPrimary" onclick="submitSetup()">관리자 계정 생성 →</button>
+    <div id="setupMsg" class="authMsg"></div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="authWrap" style="position:relative">
+  <div id="langSelectWrap">
+    <span style="font-size:12px;color:var(--text3)">🌐</span>
+    <select class="langSelect" id="globalLangSelect" onchange="setLang(this.value)">
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="zh">中文</option>
+    </select>
+  </div>
+  <div class="authCard">
+    <div class="authLogo">
+      <span class="logoIcon">🔗</span>
+      <h1>링클</h1>
+      <p>링크 & 파일 저장소 플랫폼</p>
+    </div>
+    <div class="tabRow">
+      <button class="tabBtn active" onclick="switchAuthTab('login')">로그인</button>
+      <button class="tabBtn" onclick="switchAuthTab('register')">회원가입</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="formGroup">
+        <label>아이디</label>
+        <input type="text" id="loginId" placeholder="아이디 입력" />
+      </div>
+      <div class="formGroup">
+        <label>비밀번호</label>
+        <input type="password" id="loginPw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <button class="btnPrimary" onclick="doLogin()">로그인</button>
+      <div id="loginMsg" class="authMsg"></div>
+    </div>
+    <!-- REGISTER -->
+    <div id="registerForm" style="display:none">
+      <div class="formGroup">
+        <label>아이디 (영문+숫자, 4~20자)</label>
+        <input type="text" id="regId" placeholder="아이디 입력" />
+      </div>
+      <div class="formGroup">
+        <label>닉네임</label>
+        <input type="text" id="regNick" placeholder="닉네임 입력" />
+      </div>
+      <div class="formGroup">
+        <label>비밀번호</label>
+        <input type="password" id="regPw" placeholder="비밀번호 입력" />
+      </div>
+      <div class="formGroup">
+        <label>비밀번호 확인</label>
+        <input type="password" id="regPw2" placeholder="비밀번호 재입력" onkeydown="if(event.key==='Enter')doRegister()" />
+      </div>
+      <button class="btnPrimary" onclick="doRegister()">회원가입</button>
+      <div id="regMsg" class="authMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Canva Post Viewer Modal -->
+<div class="modalOverlay" id="modalCanvaPost">
+  <div class="modal canvaPostModal">
+    <div class="modalHead">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="canvaBadge">Canva</span>
+        <span class="modalTitle" id="canvaPostTitle">게시물</span>
+      </div>
+      <button class="modalClose" onclick="closeModal('modalCanvaPost')">✕</button>
+    </div>
+    <div class="modalBody" style="padding:16px">
+      <div id="canvaPostContent"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary btn-sm" id="canvaOpenBtn" onclick="">🔗 Canva에서 열기</button>
+        <div style="flex:1"></div>
+        <span style="font-size:11px;color:var(--text3)">by <span id="canvaPostOwner"></span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appWrap" style="display:none">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebarTop">
+      <div class="sidebarLogo">🔗 <span>링클</span></div>
+      <div class="userInfo" id="sidebarUser"></div>
+    </div>
+    <div class="navSection">
+      <div class="navLabel">메인</div>
+      <div class="navItem" id="nav-dashboard" onclick="navigate('dashboard')">
+        <span class="icon">🏠</span><span>대시보드</span>
+      </div>
+      <div class="navItem" id="nav-search" onclick="navigate('search')">
+        <span class="icon">🔍</span><span>통합 검색</span>
+      </div>
+      <div class="navItem" id="nav-links" onclick="navigate('links')">
+        <span class="icon">🔗</span><span>공개 저장소</span>
+      </div>
+    </div>
+    <div class="navDivider"></div>
+    <div class="navSection">
+      <div class="navLabel">팀</div>
+      <div class="navItem" id="nav-teams" onclick="navigate('teams')">
+        <span class="icon">👥</span><span>내 팀</span>
+      </div>
+      <div class="navItem" id="nav-mylinks" onclick="navigate('mylinks')">
+        <span class="icon">📁</span><span>내 저장소</span>
+      </div>
+      <div class="navItem" id="nav-bookmarks" onclick="navigate('bookmarks')">
+        <span class="icon">⭐</span><span>즐겨찾기</span>
+      </div>
+      <div class="navItem" id="nav-profile" onclick="navigate('profile')">
+        <span class="icon">👤</span><span>내 프로필</span>
+      </div>
+    </div>
+    <div class="navDivider"></div>
+    <div class="navSection" id="adminNavSection" style="display:none">
+      <div class="navLabel">관리</div>
+      <div class="navItem" id="nav-admin" onclick="navigate('admin')">
+        <span class="icon">⚙️</span><span>관리자</span>
+      </div>
+    </div>
+    <div class="sidebarBottom">
+      <button class="themeToggle" onclick="toggleTheme()" id="themeToggleBtn">
+        <span id="themeIcon">☀️</span><span id="themeLabel">라이트 모드</span>
+      </button>
+      <div style="padding:6px 12px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:14px">🌐</span>
+        <select class="langSelect" style="flex:1;background:var(--bg3);border-color:var(--border)" onchange="setLang(this.value)" id="sidebarLangSelect">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
+      <button class="bellBtn" onclick="navigate('notifs')" id="bellBtnEl">
+        <span>🔔</span><span>알림</span>
+        <span class="bellCount" id="bellCount" style="display:none">0</span>
+        <span class="bellDot" id="bellDot"></span>
+      </button>
+      <button class="logoutBtn" onclick="doLogout()">🚪 <span>로그아웃</span></button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div id="wallpaperLayer"></div>
+  <canvas id="wallpaperCanvas"></canvas>
+  <main id="main">
+    <div id="page-dashboard"></div>
+    <div id="page-search"></div>
+    <div id="page-links"></div>
+    <div id="page-mylinks"></div>
+    <div id="page-teams"></div>
+    <div id="page-admin"></div>
+    <div id="page-notifs"></div>
+    <div id="page-profile"></div>
+    <div id="page-bookmarks"></div>
+  </main>
+</div>
+
+<!-- Link Preview Popup -->
+<div id="linkPreviewPop" class="linkPreviewPop"></div>
+
+<!-- MODALS -->
+<!-- Add Link Modal -->
+<div class="modalOverlay" id="modalAddLink">
+  <div class="modal">
+    <div class="modalHead">
+      <span class="modalTitle">링크 / 파일 추가</span>
+      <button class="modalClose" onclick="closeModal('modalAddLink')">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="formGroup">
+        <label>유형</label>
+        <select class="selectBox" id="addLinkType" onchange="toggleFileInput()" style="width:100%">
+          <option value="link">링크 (URL)</option>
+          <option value="file">파일 (업로드)</option>
+        </select>
+      </div>
+      <div class="formGroup">
+        <label>제목</label>
+        <input type="text" class="formGroup input" id="addLinkTitle" placeholder="제목 입력" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" />
+      </div>
+      <div id="urlGroup" class="formGroup">
+        <label>URL</label>
+        <input type="url" id="addLinkUrl" placeholder="https://" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" />
+      </div>
+      <div id="fileGroup" class="formGroup hidden">
+        <label>파일 선택</label>
+        <input type="file" id="addFileInput" style="color:var(--text2);font-family:inherit;font-size:13px;" />
+        <p style="font-size:11px;color:var(--text3);margin-top:6px;">※ 최대 3MB. 업로드된 파일은 다운로드 가능합니다.</p>
+      </div>
+      <div class="formGroup">
+        <label>설명 (선택)</label>
+        <textarea class="formInput" id="addLinkDesc" rows="2" placeholder="설명 입력"></textarea>
+      </div>
+      <div class="formGroup">
+        <label>공개 범위</label>
+        <select class="selectBox" id="addLinkScope" style="width:100%">
+          <option value="public">🌐 공개 (누구나 볼 수 있음)</option>
+          <option value="private">🔒 비공개 (나만)</option>
+          <option value="team">👥 팀 전용</option>
+        </select>
+      </div>
+      <div id="teamSelectGroup" class="formGroup hidden">
+        <label>팀 선택</label>
+        <select class="selectBox" id="addLinkTeam" style="width:100%"></select>
+      </div>
+      <div class="formGroup">
+        <label>태그 <span style="color:var(--text3);font-weight:400">(Enter로 추가)</span></label>
+        <div class="tagPillInput" id="tagPillInput" onclick="document.getElementById('tagTextInput').focus()">
+          <input type="text" id="tagTextInput" placeholder="태그 입력 후 Enter..."
+            onkeydown="handleTagInput(event)" maxlength="20" />
+        </div>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalAddLink')">취소</button>
+      <button class="btn btn-primary" onclick="submitAddLink()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Team Modal -->
+<div class="modalOverlay" id="modalCreateTeam">
+  <div class="modal">
+    <div class="modalHead">
+      <span class="modalTitle">팀 만들기</span>
+      <button class="modalClose" onclick="closeModal('modalCreateTeam')">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="formGroup">
+        <label>팀 이름</label>
+        <input type="text" id="newTeamName" placeholder="팀 이름 입력" style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" />
+      </div>
+      <div class="formGroup">
+        <label>팀 설명 (선택)</label>
+        <textarea class="formInput" id="newTeamDesc" rows="2" placeholder="팀에 대한 설명"></textarea>
+      </div>
+      <div class="formGroup">
+        <label>팀 유형</label>
+        <div style="display:flex;gap:10px;margin-top:4px" id="teamTypeSelector">
+          <div class="teamTypeBtn active" id="typePublicBtn" onclick="selectTeamType('public')"
+            style="flex:1;padding:14px;border-radius:10px;border:2px solid var(--cyan2);background:rgba(31,111,235,.08);cursor:pointer;text-align:center;transition:.15s">
+            <div style="font-size:22px;margin-bottom:6px">👥</div>
+            <div style="font-weight:700;font-size:13px;color:var(--cyan)">공개 팀</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:3px">팀 목록에 표시<br>가입 신청 가능</div>
+          </div>
+          <div class="teamTypeBtn" id="typeGhostBtn" onclick="selectTeamType('ghost')"
+            style="flex:1;padding:14px;border-radius:10px;border:2px solid var(--border);background:var(--bg3);cursor:pointer;text-align:center;transition:.15s">
+            <div style="font-size:22px;margin-bottom:6px">👻</div>
+            <div style="font-weight:700;font-size:13px;color:var(--purple)">비공개 팀</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:3px">목록에서 숨김<br>초대 링크로만 입장</div>
+          </div>
+        </div>
+        <input type="hidden" id="newTeamType" value="public" />
+      </div>
+      <div id="ghostTeamWarning" style="display:none;background:rgba(188,140,255,.08);border:1px solid rgba(188,140,255,.2);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--purple);margin-top:4px">
+        👻 비공개 팀은 팀 목록, 검색 결과에서 완전히 숨겨집니다.<br>
+        초대 링크를 공유한 사람만 가입할 수 있으며, <strong>팀장도 관리자도 해체할 수 없습니다.</strong>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalCreateTeam')">취소</button>
+      <button class="btn btn-primary" onclick="submitCreateTeam()">생성</button>
+    </div>
+  </div>
+</div>
+
+<!-- Join Team Modal -->
+<div class="modalOverlay" id="modalJoinTeam">
+  <div class="modal">
+    <div class="modalHead">
+      <span class="modalTitle">팀 가입 신청</span>
+      <button class="modalClose" onclick="closeModal('modalJoinTeam')">✕</button>
+    </div>
+    <div class="modalBody">
+      <p style="color:var(--text2);font-size:13px;margin-bottom:16px;">가입하려는 팀을 선택하세요. 팀장의 수락 후 입장됩니다.</p>
+      <div id="joinTeamList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Invite Link Modal -->
+<div class="modalOverlay" id="modalInvite">
+  <div class="modal">
+    <div class="modalHead">
+      <span class="modalTitle">👻 초대 링크</span>
+      <button class="modalClose" onclick="closeModal('modalInvite')">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="ghostTeamBanner">
+        <span style="font-size:22px">🔗</span>
+        <div>
+          <div style="font-weight:700">초대 링크를 공유하세요</div>
+          <div style="font-size:12px;margin-top:2px;color:var(--text2)">이 링크를 가진 사람만 비공개 팀에 입장할 수 있습니다</div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:8px">초대 링크</p>
+      <div class="inviteLinkBox">
+        <code id="inviteLinkText">-</code>
+        <button class="copyLinkBtn" onclick="copyInviteLink()">📋 복사</button>
+      </div>
+      <div id="inviteTokenNote" style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6">
+        ⚠️ 링크를 받은 사람이 해당 주소를 열면 자동으로 가입 신청이 됩니다.<br>
+        팀장이 수락해야 최종 입장됩니다.
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn btn-outline btn-sm" onclick="regenerateInviteToken()" style="color:var(--red);border-color:rgba(248,81,73,.4)">🔄 링크 재발급 (기존 링크 무효화)</button>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalInvite')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ghost Join Confirm Modal -->
+<div class="modalOverlay" id="modalGhostJoin">
+  <div class="modal" style="max-width:400px">
+    <div class="modalHead">
+      <span class="modalTitle">👻 비공개 팀 초대</span>
+      <button class="modalClose" onclick="closeModal('modalGhostJoin')">✕</button>
+    </div>
+    <div class="modalBody">
+      <div class="ghostTeamBanner">
+        <span style="font-size:28px">👻</span>
+        <div>
+          <div style="font-weight:700;font-size:15px" id="ghostJoinTeamName">팀 이름</div>
+          <div style="font-size:12px;margin-top:2px;color:var(--text2)">비공개 팀 초대를 받았습니다</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6">가입 신청을 보내시겠습니까?<br>팀장의 수락 후 최종 입장됩니다.</p>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalGhostJoin')">취소</button>
+      <button class="btn btn-primary" id="ghostJoinConfirmBtn" onclick="">가입 신청</button>
+    </div>
+  </div>
+</div>
+
+<!-- Badge Modal -->
+<div class="modalOverlay" id="modalBadge">
+  <div class="modal">
+    <div class="modalHead">
+      <span class="modalTitle" id="badgeModalTitle">배지 관리</span>
+      <button class="modalClose" onclick="closeModal('modalBadge')">✕</button>
+    </div>
+    <div class="modalBody">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">배지를 클릭하여 부여/압수하세요. 테두리가 있는 배지는 현재 보유 중입니다.</p>
+      <div class="badgePicker" id="badgePickerList"></div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalBadge')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Team Dissolve Modal -->
+<div class="modalOverlay" id="modalDissolve">
+  <div class="modal" style="max-width:420px">
+    <div class="modalHead">
+      <span class="modalTitle">💔 팀 해체</span>
+      <button class="modalClose" onclick="closeModal('modalDissolve')">✕</button>
+    </div>
+    <div class="modalBody">
+      <div style="background:rgba(248,81,73,.06);border:1px solid rgba(248,81,73,.2);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+        <div style="font-weight:700;font-size:14px;color:var(--red);margin-bottom:4px">⚠️ 정말 해체하시겠습니까?</div>
+        <div id="dissolveTeamName" style="font-size:13px;color:var(--text2)">팀의 모든 파일, 링크, 채팅이 영구 삭제됩니다.</div>
+      </div>
+      <div class="formGroup">
+        <label style="color:var(--text2);font-size:12px;font-weight:600">팀원들에게 남길 한마디 <span style="color:var(--text3)">(선택)</span></label>
+        <textarea class="formInput" id="dissolveMsg" rows="3" placeholder="예) 그동안 함께해줘서 고마웠어요. 언젠가 또 만나요 😢" style="margin-top:6px"></textarea>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalDissolve')">취소</button>
+      <button class="btn btn-danger" id="dissolveConfirmBtn">팀 해체</button>
+    </div>
+  </div>
+</div>
+
+<!-- App Catalog Modal -->
+<div class="modalOverlay" id="modalAppCatalog">
+  <div class="modal" style="max-width:520px">
+    <div class="modalHead">
+      <span class="modalTitle">🧩 앱 추가</span>
+      <button class="modalClose" onclick="closeModal('modalAppCatalog')">✕</button>
+    </div>
+    <div class="modalBody">
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px">클릭하면 대시보드에 추가/제거됩니다. ✓ 표시된 앱이 현재 고정된 앱입니다.</p>
+      <div class="catalogGrid" id="catalogGridEl"></div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalAppCatalog')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modalOverlay" id="modalConfirm">
+  <div class="modal" style="max-width:380px">
+    <div class="modalHead">
+      <span class="modalTitle" id="confirmTitle">확인</span>
+      <button class="modalClose" onclick="closeModal('modalConfirm')">✕</button>
+    </div>
+    <div class="modalBody">
+      <p id="confirmMsg" style="font-size:14px;color:var(--text2);line-height:1.6"></p>
+    </div>
+    <div class="modalFoot">
+      <button class="btn btn-outline" onclick="closeModal('modalConfirm')">취소</button>
+      <button class="btn" id="confirmOkBtn" onclick="">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA STORE (localStorage)
+// ═══════════════════════════════════════════════
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('linkle_'+k)) || []; } catch { return []; }},
+  set(k,v) { localStorage.setItem('linkle_'+k, JSON.stringify(v)); },
+  getObj(k) { try { return JSON.parse(localStorage.getItem('linkle_'+k)) || {}; } catch { return {}; }},
+  setObj(k,v) { localStorage.setItem('linkle_'+k, JSON.stringify(v)); }
+};
+
+function initDB() {
+  if (!localStorage.getItem('linkle_inited')) {
+    // 최초 실행 시 관리자 계정 설정 화면 표시 (하드코딩 없음)
+    showFirstRunSetup();
+    return;
+  }
+}
+
+function showFirstRunSetup() {
+  document.getElementById('authWrap').style.display = 'none';
+  document.getElementById('appWrap').style.display = 'none';
+  document.getElementById('setupWrap').style.display = 'flex';
+}
+
+function submitSetup() {
+  const username = document.getElementById('setupId').value.trim();
+  const nickname = document.getElementById('setupNick').value.trim();
+  const pw       = document.getElementById('setupPw').value;
+  const pw2      = document.getElementById('setupPw2').value;
+  const msg      = document.getElementById('setupMsg');
+
+  if (!username || !nickname || !pw) {
+    msg.className='authMsg err'; msg.textContent='모든 항목을 입력하세요.'; return;
+  }
+  if (!/^[a-zA-Z0-9]{4,20}$/.test(username)) {
+    msg.className='authMsg err'; msg.textContent='아이디는 영문+숫자 4~20자로 입력하세요.'; return;
+  }
+  if (pw.length < 8) {
+    msg.className='authMsg err'; msg.textContent='비밀번호는 8자 이상이어야 합니다.'; return;
+  }
+  if (pw !== pw2) {
+    msg.className='authMsg err'; msg.textContent='비밀번호가 일치하지 않습니다.'; return;
+  }
+
+  // 해시 없이 저장하는 게 아니라, 여기선 브라우저 환경이므로 SubtleCrypto로 해시 후 저장
+  hashPassword(pw).then(hashed => {
+    DB.set('users', [{
+      id: 'u' + Date.now(),
+      username,
+      nickname,
+      password: hashed,
+      isHashed: true,
+      role: 'admin',
+      createdAt: Date.now()
+    }]);
+    DB.set('items', []);
+    DB.set('teams', []);
+    DB.set('joinReqs', []);
+    DB.set('messages', []);
+    DB.set('notifications', []);
+    localStorage.setItem('linkle_inited', '1');
+
+    document.getElementById('setupWrap').style.display = 'none';
+    document.getElementById('authWrap').style.display = 'flex';
+    document.getElementById('loginMsg').className = 'authMsg ok';
+    document.getElementById('loginMsg').textContent = '관리자 계정이 생성되었습니다. 로그인하세요.';
+  });
+}
+
+// SHA-256 해시 (비밀번호 평문 저장 방지)
+async function hashPassword(pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ═══════════════════════════════════════════════
+// BADGE DEFINITIONS
+// ═══════════════════════════════════════════════
+const BADGES = [
+  { id:'verified', name:'인증',      emoji:'✅', cls:'badge-verified',  desc:'공식 인증 회원' },
+  { id:'vip',      name:'VIP',       emoji:'👑', cls:'badge-vip',       desc:'VIP 회원' },
+  { id:'star',     name:'스타',      emoji:'🌟', cls:'badge-star',      desc:'스타 회원' },
+  { id:'hot',      name:'활동왕',    emoji:'🔥', cls:'badge-hot',       desc:'높은 활동량' },
+  { id:'diamond',  name:'다이아',    emoji:'💎', cls:'badge-diamond',   desc:'최고 등급 회원' },
+  { id:'sheriff',  name:'보안관',    emoji:'🛡️', cls:'badge-sheriff',   desc:'커뮤니티 보안관' },
+  { id:'merit',    name:'공로자',    emoji:'🎖️', cls:'badge-merit',     desc:'특별 공로 인정' },
+  { id:'passion',  name:'열정회원',  emoji:'⚡', cls:'badge-passion',   desc:'1시간 이상 이용한 열정 회원', auto:true },
+  { id:'company',  name:'회사',      emoji:'🏢', cls:'badge-company',   desc:'인증된 기업/회사 회원' },
+  { id:'business', name:'사업자',    emoji:'💼', cls:'badge-business',  desc:'사업자 등록 인증 회원' },
+  { id:'creator',  name:'크리에이터',emoji:'🎨', cls:'badge-creator',   desc:'크리에이터 인증 회원' },
+  { id:'official', name:'공식',      emoji:'🔵', cls:'badge-official',  desc:'공식 계정' },
+];
+
+function badgeHTML(user) {
+  if (!user || !user.badges || user.badges.length === 0) return '';
+  return `<span class="badgeList">${user.badges.map(bid => {
+    const b = BADGES.find(x=>x.id===bid);
+    return b ? `<span class="badge ${b.cls}" title="${b.desc}">${b.emoji} ${b.name}</span>` : '';
+  }).join('')}</span>`;
+}
+
+let badgeTargetUserId = null;
+function openBadgeModal(userId) {
+  badgeTargetUserId = userId;
+  const users = DB.get('users');
+  const u = users.find(x=>x.id===userId);
+  if (!u) return;
+  document.getElementById('badgeModalTitle').textContent = `배지 관리 — ${u.nickname}`;
+  const userBadges = u.badges || [];
+  document.getElementById('badgePickerList').innerHTML = BADGES.map(b => {
+    const has = userBadges.includes(b.id);
+    return `<button class="badgePickBtn badge ${b.cls} ${has?'has':''}" onclick="toggleBadge('${b.id}')" title="${b.desc}">
+      ${b.emoji} ${b.name} ${has?'<span style="font-size:10px;opacity:.7">보유중</span>':''}
+    </button>`;
+  }).join('');
+  openModal('modalBadge');
+}
+
+function toggleBadge(badgeId) {
+  const users = DB.get('users');
+  const u = users.find(x=>x.id===badgeTargetUserId);
+  if (!u) return;
+  if (!u.badges) u.badges = [];
+  const has = u.badges.includes(badgeId);
+  if (has) {
+    u.badges = u.badges.filter(b=>b!==badgeId);
+    toast(`배지 압수 완료`);
+  } else {
+    u.badges.push(badgeId);
+    toast(`배지 부여 완료`);
+  }
+  DB.set('users', users);
+  // re-render picker
+  const userBadges = u.badges;
+  document.getElementById('badgePickerList').innerHTML = BADGES.map(b => {
+    const h = userBadges.includes(b.id);
+    return `<button class="badgePickBtn badge ${b.cls} ${h?'has':''}" onclick="toggleBadge('${b.id}')" title="${b.desc}">
+      ${b.emoji} ${b.name} ${h?'<span style="font-size:10px;opacity:.7">보유중</span>':''}
+    </button>`;
+  }).join('');
+  // refresh admin if open
+  if (adminTab==='users') renderAdmin();
+}
+
+
+let currentUser = null;
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.tabBtn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('loginForm').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? '' : 'none';
+}
+
+// ═══════════════════════════════════════════════
+// 콘텐츠 검열 시스템
+// ═══════════════════════════════════════════════
+const BLOCKED_DOMAINS = [
+  // 성인/음란물
+  'pornhub','xvideos','xnxx','xhamster','redtube','youporn','tube8',
+  'brazzers','bangbros','slutload','xtube','4tube','fapdu','fuq',
+  'tnaflix','beeg','txxx','hclips','porntrex','motherless','spankbang',
+  'eporner','drtuber','pornone','gotporn','4porn','alphaporno',
+  // 한국 음란물
+  'yadonara','yadong','noonoo','noonootv','avdbs','avkorea','avnori',
+  'bam2u','ppo','koav','koreaadult','yadongkorea',
+  // 불법 토렌트/스트리밍
+  'thepiratebay','1337x','rarbg','torrentz','kickasstorrents',
+  'nyaa.si','eztv','yts.mx','limetorrents','torlock','zooqle',
+  // 불법 웹툰 복제
+  'manatoki','toonkor','blacktoon','newtoki','funmanga','mangakakalot',
+  // 도박
+  'bet365','baccarat-','casino-','online-gambling','토토사이트','먹튀사이트',
+  'casinosite','casinokr',
+  // 딥페이크/비동의 콘텐츠
+  'deepfake','deepnude','undressai','nudify',
+  // 피싱/악성코드
+  'phishing-','malware-','ransomware-',
+];
+
+const BLOCKED_KEYWORDS = [
+  '야동','야사','야설','야짤','성인동영상','성인사이트','포르노','음란물',
+  '누드사진','나체사진','섹스동영상','섹시사진','원조교제','조건만남',
+  '불법촬영','몰카','리벤지포르노','딥페이크','딥누드',
+  '마약구입','마약판매','필로폰','메스암페타민','대마초구매',
+  '총기밀수','총기거래','무기거래',
+  '개인정보판매','계좌털기','해킹툴','크래킹',
+];
+
+const BAN_DURATION_MS = 365 * 24 * 60 * 60 * 1000; // 1년
+
+function extractDomain(url) {
+  try {
+    const full = url.match(/^https?:\/\//) ? url : 'https://'+url;
+    return new URL(full).hostname.toLowerCase().replace(/^www\./, '');
+  } catch { return url.toLowerCase(); }
+}
+
+function checkContent(url, title, desc) {
+  const domain = url ? extractDomain(url) : '';
+  const urlLower = (url||'').toLowerCase();
+  const textLower = (title+' '+(desc||'')).toLowerCase();
+
+  for (const blk of BLOCKED_DOMAINS) {
+    if (domain.includes(blk) || urlLower.includes(blk)) {
+      return { reason: '성인·불법 금지 사이트', matched: blk };
+    }
+  }
+  for (const kw of BLOCKED_KEYWORDS) {
+    if (textLower.includes(kw)) {
+      return { reason: '금지된 키워드 포함', matched: kw };
+    }
+  }
+  return null;
+}
+
+function isBanned(user) {
+  if (!user || !user.banned) return false;
+  if (user.banUntil && Date.now() > user.banUntil) {
+    // 기간 만료 → 자동 해제
+    const users = DB.get('users');
+    const u = users.find(x => x.id === user.id);
+    if (u) { u.banned=false; u.banUntil=null; u.banReason=null; DB.set('users',users); }
+    return false;
+  }
+  return true;
+}
+
+function executeBan(userId, reason, matched, itemTitle) {
+  const users = DB.get('users');
+  const u = users.find(x => x.id === userId);
+  if (!u || u.role==='admin' || u.role==='subadmin') return;
+
+  u.banned     = true;
+  u.banUntil   = Date.now() + BAN_DURATION_MS;
+  u.banReason  = reason;
+  u.banMatched = matched;
+  u.banItemTitle = itemTitle || '';
+  u.banAt      = Date.now();
+  DB.set('users', users);
+
+  // 관리자 알림
+  const adminList = DB.get('users').filter(x => x.role==='admin'||x.role==='subadmin');
+  const notifs = DB.get('notifications');
+  adminList.forEach(a => {
+    notifs.push({
+      id: 'n'+Date.now()+Math.random().toString(36).slice(2,5),
+      userId: a.id,
+      type: 'auto_ban',
+      bannedNick: u.nickname,
+      bannedUsername: u.username,
+      reason,
+      matched,
+      itemTitle: itemTitle||'',
+      banUntil: u.banUntil,
+      read: false,
+      createdAt: Date.now()
+    });
+  });
+  DB.set('notifications', notifs);
+  updateBell();
+}
+
+function unbanUser(userId) {
+  const users = DB.get('users');
+  const u = users.find(x => x.id === userId);
+  if (!u) return;
+  u.banned=false; u.banUntil=null; u.banReason=null; u.banMatched=null; u.banItemTitle=null;
+  DB.set('users', users);
+  toast(`✅ ${u.nickname} 밴 해제 완료`);
+  renderAdmin();
+}
+
+function banDateStr(banUntil) {
+  return new Date(banUntil).toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'});
+}
+
+function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const users = DB.get('users');
+  const user = users.find(u => u.username === id);
+  if (!user) {
+    document.getElementById('loginMsg').className = 'authMsg err';
+    document.getElementById('loginMsg').textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+    return;
+  }
+  // 해시 비교 (기존 평문 저장된 계정도 호환)
+  const checkAndLogin = (hashed) => {
+    const storedPw = user.password;
+    const match = user.isHashed ? (storedPw === hashed) : (storedPw === pw);
+    if (!match) {
+      document.getElementById('loginMsg').className = 'authMsg err';
+      document.getElementById('loginMsg').textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+      return;
+    }
+    if (isBanned(user)) {
+      const untilStr = banDateStr(user.banUntil);
+      document.getElementById('loginMsg').className = 'authMsg err';
+      document.getElementById('loginMsg').innerHTML =
+        `🚫 계정이 정지되었습니다.<br>사유: ${esc(user.banReason||'규정 위반')}<br>해제일: ${untilStr}`;
+      return;
+    }
+    currentUser = user;
+    startApp();
+  };
+  if (user.isHashed) {
+    hashPassword(pw).then(checkAndLogin);
+  } else {
+    checkAndLogin(null);
+  }
+}
+
+function doRegister() {
+  const id   = document.getElementById('regId').value.trim();
+  const nick = document.getElementById('regNick').value.trim();
+  const pw   = document.getElementById('regPw').value;
+  const pw2  = document.getElementById('regPw2').value;
+  const msg  = document.getElementById('regMsg');
+  if (!id || !nick || !pw) { msg.className='authMsg err'; msg.textContent='모든 항목을 입력하세요.'; return; }
+  if (!/^[a-zA-Z0-9]{4,20}$/.test(id)) { msg.className='authMsg err'; msg.textContent='아이디는 영문+숫자 4~20자'; return; }
+  if (pw.length < 8) { msg.className='authMsg err'; msg.textContent='비밀번호는 8자 이상이어야 합니다.'; return; }
+  if (pw !== pw2) { msg.className='authMsg err'; msg.textContent='비밀번호가 일치하지 않습니다.'; return; }
+  const users = DB.get('users');
+  if (users.find(u => u.username === id)) { msg.className='authMsg err'; msg.textContent='이미 사용 중인 아이디입니다.'; return; }
+  hashPassword(pw).then(hashed => {
+    const newUser = {
+      id: 'u'+Date.now(),
+      username: id,
+      nickname: nick,
+      password: hashed,
+      isHashed: true,
+      role: 'user',
+      createdAt: Date.now()
+    };
+    users.push(newUser);
+    DB.set('users', users);
+    msg.className='authMsg ok'; msg.textContent='가입 완료! 로그인해주세요.';
+    setTimeout(() => switchAuthTab('login'), 1200);
+  });
+}
+
+function doLogout() {
+  stopUsageTracking();
+  currentUser = null;
+  document.getElementById('appWrap').style.display = 'none';
+  document.getElementById('authWrap').style.display = 'flex';
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPw').value = '';
+  document.getElementById('loginMsg').textContent = '';
+}
+
+// ═══════════════════════════════════════════════
+// APP START
+// ═══════════════════════════════════════════════
+function startApp() {
+  document.getElementById('authWrap').style.display = 'none';
+  document.getElementById('appWrap').style.display = 'flex';
+  // refresh user from DB to get latest badges
+  const freshUsers = DB.get('users');
+  const freshUser = freshUsers.find(u=>u.id===currentUser.id);
+  if (freshUser) currentUser = freshUser;
+
+  // sidebar user
+  const av = document.getElementById('sidebarUser');
+  av.innerHTML = `<div class="avatar">${currentUser.nickname[0]}</div>
+    <div class="userMeta">
+      <div class="userName">${currentUser.nickname}</div>
+      <div class="userRole">${roleLabel(currentUser.role)}</div>
+    </div>`;
+  // admin nav
+  const adminNav = document.getElementById('adminNavSection');
+  adminNav.style.display = (currentUser.role==='admin'||currentUser.role==='subadmin') ? '' : 'none';
+  navigate('dashboard');
+  // Handle any pending invite link
+  setTimeout(processPendingInvite, 300);
+  // Update notification bell
+  updateBell();
+  // Start usage time tracking for passion badge
+  startUsageTracking();
+  // Re-apply theme labels now that sidebar is rendered
+  applyTheme(localStorage.getItem('linkle_theme') || 'dark');
+  // Apply saved wallpaper
+  applyWallpaper(getWallpaper());
+  // Init link preview
+  setTimeout(initLinkPreview, 200);
+  // Apply language
+  applyLang();
+}
+
+function roleLabel(r) {
+  return r==='admin'?'👑 관리자':r==='subadmin'?'🔧 부관리자':'🙍 회원';
+}
+
+// ═══════════════════════════════════════════════
+// USAGE TIME TRACKER — 열정회원 자동 배지
+// ═══════════════════════════════════════════════
+const PASSION_THRESHOLD_MS = 60 * 60 * 1000; // 1시간
+let _usageTimer = null;
+let _sessionStart = null;
+
+function getAccumulatedTime(userId) {
+  const key = 'linkle_usagetime_' + userId;
+  return parseInt(localStorage.getItem(key) || '0', 10);
+}
+
+function addAccumulatedTime(userId, ms) {
+  const key = 'linkle_usagetime_' + userId;
+  const prev = getAccumulatedTime(userId);
+  localStorage.setItem(key, String(prev + ms));
+}
+
+function startUsageTracking() {
+  if (_usageTimer) clearInterval(_usageTimer);
+  _sessionStart = Date.now();
+
+  _usageTimer = setInterval(() => {
+    if (!currentUser) return;
+    const sessionMs = Date.now() - _sessionStart;
+    const total = getAccumulatedTime(currentUser.id) + sessionMs;
+
+    if (total >= PASSION_THRESHOLD_MS) {
+      // Check if already has badge
+      const users = DB.get('users');
+      const u = users.find(x => x.id === currentUser.id);
+      if (u && !( u.badges || [] ).includes('passion')) {
+        u.badges = u.badges || [];
+        u.badges.push('passion');
+        DB.set('users', users);
+        currentUser = u;
+
+        // Save accumulated time so it doesn't re-trigger
+        addAccumulatedTime(currentUser.id, sessionMs);
+        _sessionStart = Date.now(); // reset session counter
+
+        // Send notification
+        const notifs = DB.get('notifications');
+        notifs.push({
+          id: 'n' + Date.now(),
+          userId: currentUser.id,
+          type: 'badge_earned',
+          badgeId: 'passion',
+          badgeName: '열정회원',
+          badgeEmoji: '⚡',
+          read: false,
+          createdAt: Date.now()
+        });
+        DB.set('notifications', notifs);
+        updateBell();
+
+        // Celebratory toast
+        toast('⚡ 열정회원 배지 획득! 1시간 이상 이용해주셨습니다 🎉');
+
+        // Refresh sidebar user display
+        const av = document.getElementById('sidebarUser');
+        if (av) av.innerHTML = `<div class="avatar">${currentUser.nickname[0]}</div>
+          <div class="userMeta">
+            <div class="userName">${currentUser.nickname}</div>
+            <div class="userRole">${roleLabel(currentUser.role)}</div>
+          </div>`;
+      }
+    }
+  }, 10000); // check every 10 seconds
+}
+
+function stopUsageTracking() {
+  if (_usageTimer) { clearInterval(_usageTimer); _usageTimer = null; }
+  if (_sessionStart && currentUser) {
+    addAccumulatedTime(currentUser.id, Date.now() - _sessionStart);
+    _sessionStart = null;
+  }
+}
+
+// Save time when tab is closed/hidden
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (_sessionStart && currentUser) {
+      addAccumulatedTime(currentUser.id, Date.now() - _sessionStart);
+      _sessionStart = Date.now();
+    }
+  }
+});
+window.addEventListener('beforeunload', () => stopUsageTracking());
+
+function navigate(page) {
+  _currentPage = page;
+  document.querySelectorAll('.navItem').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-'+page);
+  if (nav) nav.classList.add('active');
+  ['dashboard','search','links','mylinks','teams','admin','notifs','profile','bookmarks'].forEach(p => {
+    const el = document.getElementById('page-'+p);
+    if (el) el.innerHTML = '';
+  });
+  if (page==='dashboard') renderDashboard();
+  else if (page==='search') renderSearch();
+  else if (page==='links') renderLinks();
+  else if (page==='mylinks') renderMyLinks();
+  else if (page==='teams') renderTeams();
+  else if (page==='admin') renderAdmin();
+  else if (page==='notifs') renderNotifs();
+  else if (page==='profile') renderProfile();
+  else if (page==='bookmarks') renderBookmarks();
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='ok'?'✅ ':'❌ ') + msg;
+  t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.className='', 3000);
+}
+
+function showConfirm(title, msg, okLabel, okClass, callback) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  const okBtn = document.getElementById('confirmOkBtn');
+  okBtn.textContent = okLabel || '확인';
+  okBtn.className = 'btn ' + (okClass || 'btn-primary');
+  okBtn.onclick = () => { closeModal('modalConfirm'); callback(); };
+  openModal('modalConfirm');
+}
+
+// ═══════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modalOverlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// 테마 (라이트/다크)
+// ═══════════════════════════════════════════════
+function applyTheme(theme) {
+  document.body.classList.toggle('light', theme === 'light');
+  const icon  = document.getElementById('themeIcon');
+  const label = document.getElementById('themeLabel');
+  if (icon)  icon.textContent  = theme === 'light' ? '🌙' : '☀️';
+  if (label) label.textContent = theme === 'light' ? '다크 모드' : '라이트 모드';
+}
+function toggleTheme() {
+  const cur = localStorage.getItem('linkle_theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('linkle_theme', next);
+  applyTheme(next);
+}
+// Apply saved theme immediately
+applyTheme(localStorage.getItem('linkle_theme') || 'dark');
+
+// ═══════════════════════════════════════════════
+// 즐겨찾기 (북마크)
+// ═══════════════════════════════════════════════
+function getBookmarks() {
+  try { return JSON.parse(localStorage.getItem('linkle_bm_' + (currentUser?.id||'')) || '[]'); }
+  catch { return []; }
+}
+function toggleBookmark(itemId) {
+  const bms = getBookmarks();
+  const idx = bms.indexOf(itemId);
+  if (idx === -1) bms.push(itemId); else bms.splice(idx, 1);
+  localStorage.setItem('linkle_bm_' + currentUser.id, JSON.stringify(bms));
+  // Re-render current page
+  if (_currentPage === 'links') renderLinks();
+  else if (_currentPage === 'mylinks') renderMyLinks();
+  else if (_currentPage === 'teams') renderTeams();
+  else if (_currentPage === 'bookmarks') renderBookmarks();
+}
+function isBookmarked(itemId) { return getBookmarks().includes(itemId); }
+
+function renderBookmarks() {
+  const el = document.getElementById('page-bookmarks');
+  if (!el) return;
+  const bms = getBookmarks();
+  const items = DB.get('items').filter(i => bms.includes(i.id));
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">⭐ 즐겨찾기</div><div class="pageSub">북마크한 링크·파일</div></div>
+    </div>
+    ${items.length === 0
+      ? `<div class="card"><div class="cardBody"><div class="emptyState"><div class="emptyIcon">⭐</div><p>즐겨찾기한 항목이 없습니다</p></div></div></div>`
+      : `<div id="bmList"></div>`}
+  `;
+  if (items.length > 0) renderItemList(items, 'bmList', {q:'',type:'all',page:1}, ()=>renderBookmarks());
+}
+
+// ═══════════════════════════════════════════════
+// 태그 시스템
+// ═══════════════════════════════════════════════
+let _editingTags = [];
+
+function handleTagInput(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/^#/, '');
+    if (!val) return;
+    if (_editingTags.includes(val)) { e.target.value = ''; return; }
+    if (_editingTags.length >= 6) { toast('태그는 최대 6개까지', 'err'); return; }
+    _editingTags.push(val);
+    e.target.value = '';
+    renderTagPills();
+  }
+  if (e.key === 'Backspace' && !e.target.value && _editingTags.length > 0) {
+    _editingTags.pop();
+    renderTagPills();
+  }
+}
+function renderTagPills() {
+  const container = document.getElementById('tagPillInput');
+  const input = document.getElementById('tagTextInput');
+  if (!container || !input) return;
+  // Remove existing pills
+  container.querySelectorAll('.tagPill').forEach(el => el.remove());
+  // Insert pills before input
+  _editingTags.forEach((tag, i) => {
+    const pill = document.createElement('span');
+    pill.className = 'tagPill';
+    pill.innerHTML = `#${esc(tag)} <span class="tagPillRemove" onclick="_editingTags.splice(${i},1);renderTagPills()">✕</span>`;
+    container.insertBefore(pill, input);
+  });
+}
+function resetTagInput() {
+  _editingTags = [];
+  const container = document.getElementById('tagPillInput');
+  if (container) container.querySelectorAll('.tagPill').forEach(el => el.remove());
+  const input = document.getElementById('tagTextInput');
+  if (input) input.value = '';
+}
+function tagHTML(tags) {
+  if (!tags || !tags.length) return '';
+  return `<span style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">` +
+    tags.map(t => `<span class="tagPill">#${esc(t)}</span>`).join('') + `</span>`;
+}
+
+// ═══════════════════════════════════════════════
+// 비밀번호 변경
+// ═══════════════════════════════════════════════
+function changePassword() {
+  const cur  = document.getElementById('pwCur').value;
+  const nw   = document.getElementById('pwNew').value;
+  const nw2  = document.getElementById('pwNew2').value;
+  const msg  = document.getElementById('pwMsg');
+  if (!cur || !nw) { msg.className='authMsg err'; msg.textContent='모든 항목을 입력하세요.'; return; }
+  if (nw.length < 8) { msg.className='authMsg err'; msg.textContent='새 비밀번호는 8자 이상이어야 합니다.'; return; }
+  if (nw !== nw2) { msg.className='authMsg err'; msg.textContent='새 비밀번호가 일치하지 않습니다.'; return; }
+
+  hashPassword(cur).then(curHash => {
+    const users = DB.get('users');
+    const u = users.find(x => x.id === currentUser.id);
+    if (!u) return;
+    const match = u.isHashed ? (u.password === curHash) : (u.password === cur);
+    if (!match) { msg.className='authMsg err'; msg.textContent='현재 비밀번호가 틀렸습니다.'; return; }
+    hashPassword(nw).then(newHash => {
+      u.password = newHash;
+      u.isHashed = true;
+      DB.set('users', users);
+      currentUser = u;
+      msg.className='authMsg ok'; msg.textContent='비밀번호가 변경되었습니다!';
+      document.getElementById('pwCur').value = '';
+      document.getElementById('pwNew').value = '';
+      document.getElementById('pwNew2').value = '';
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════
+// 팀 공지사항
+// ═══════════════════════════════════════════════
+function saveAnnouncement(teamId) {
+  const text = document.getElementById('annoInput').value.trim();
+  const teams = DB.get('teams');
+  const team = teams.find(t => t.id === teamId);
+  if (!team) return;
+  team.announcement = text || null;
+  team.annoAt = text ? Date.now() : null;
+  team.annoBy = text ? currentUser.id : null;
+  DB.set('teams', teams);
+  toast(text ? '공지사항이 등록되었습니다 📢' : '공지사항이 삭제되었습니다');
+  renderTeams();
+}
+
+function removeAnnouncement(teamId) {
+  const teams = DB.get('teams');
+  const team = teams.find(t => t.id === teamId);
+  if (!team) return;
+  team.announcement = null; team.annoAt = null; team.annoBy = null;
+  DB.set('teams', teams);
+  toast('공지사항이 삭제되었습니다');
+  renderTeams();
+}
+
+function renderTeamNotice(team, isLeader, isAdmin) {
+  return `
+    <div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">팀 전체에 공지할 내용을 작성하세요. 상단에 고정 표시됩니다.</p>
+      <textarea class="formInput" id="annoInput" rows="4"
+        placeholder="공지사항 내용 입력..."
+        style="width:100%;margin-bottom:12px">${esc(team.announcement||'')}</textarea>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="saveAnnouncement('${team.id}')">📢 공지 등록</button>
+        ${team.announcement?`<button class="btn btn-outline" onclick="removeAnnouncement('${team.id}')">공지 삭제</button>`:''}
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// 배경화면 시스템
+// ═══════════════════════════════════════════════
+const WP_PRESETS = [
+  // ── 없음 ──
+  { id:'none',      name:'없음',       type:'none',    preview:'#0d1117' },
+  // ── 그라디언트 ──
+  { id:'aurora',    name:'오로라',      type:'gradient', value:'linear-gradient(135deg,#0a0a2e 0%,#1a0a4e 30%,#0d3050 60%,#0a4a3a 100%)', animated:true, preview:'linear-gradient(135deg,#0a0a2e,#1a0a4e,#0a4a3a)' },
+  { id:'sunset',    name:'선셋',        type:'gradient', value:'linear-gradient(160deg,#1a0533 0%,#6b1a4a 40%,#e05050 70%,#f5a050 100%)', preview:'linear-gradient(160deg,#1a0533,#6b1a4a,#f5a050)' },
+  { id:'ocean',     name:'딥오션',      type:'gradient', value:'linear-gradient(180deg,#001a3a 0%,#003366 50%,#005580 100%)', preview:'linear-gradient(180deg,#001a3a,#003366,#005580)' },
+  { id:'forest',    name:'숲',          type:'gradient', value:'linear-gradient(160deg,#0a1a0a 0%,#1a3a1a 50%,#0d2a1a 100%)', preview:'linear-gradient(160deg,#0a1a0a,#1a3a1a,#0d2a1a)' },
+  { id:'cosmos',    name:'코스모스',    type:'gradient', value:'linear-gradient(135deg,#0a0010 0%,#1a0040 40%,#300060 100%)', animated:true, preview:'linear-gradient(135deg,#0a0010,#1a0040,#300060)' },
+  // ── 날씨 애니메이션 ──
+  { id:'rain',      name:'🌧 비',       type:'weather',  bg:'linear-gradient(180deg,#1a2a3a 0%,#2a3a4a 100%)', weather:'rain',  preview:'linear-gradient(180deg,#1a2a3a,#2a3a4a)' },
+  { id:'snow',      name:'❄️ 눈',      type:'weather',  bg:'linear-gradient(180deg,#2a3a50 0%,#3a4a60 100%)', weather:'snow',  preview:'linear-gradient(180deg,#2a3a50,#3a4a60)' },
+  // ── 터치 파티클 ──
+  { id:'touch_star',  name:'✨ 별빛 터치',  type:'canvas', effect:'stars',    bg:'#050510', preview:'linear-gradient(135deg,#050510,#0a0a30)' },
+  { id:'touch_fire',  name:'🔥 불꽃 터치',  type:'canvas', effect:'fire',     bg:'#100500', preview:'linear-gradient(135deg,#100500,#301000)' },
+  { id:'touch_ripple',name:'💧 물결 터치',  type:'canvas', effect:'ripple',   bg:'#001020', preview:'linear-gradient(135deg,#001020,#002040)' },
+  { id:'touch_neon',  name:'⚡ 네온 터치',  type:'canvas', effect:'neon',     bg:'#050515', preview:'linear-gradient(135deg,#050515,#100525)' },
+  // ── 해변/자연 사진 ──
+  { id:'beach1',    name:'🏖 해변',     type:'photo', url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80', preview:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=200&q=60' },
+  { id:'mountain1', name:'🏔 산',       type:'photo', url:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80', preview:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=200&q=60' },
+  { id:'forest1',   name:'🌲 숲',       type:'photo', url:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80', preview:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&q=60' },
+  { id:'night1',    name:'🌃 야경',     type:'photo', url:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1920&q=80', preview:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=200&q=60' },
+  { id:'aurora2',   name:'🌌 오로라',   type:'photo', url:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1920&q=80', preview:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=200&q=60' },
+  { id:'cafe1',     name:'☕ 카페',     type:'photo', url:'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1920&q=80', preview:'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=200&q=60' },
+  { id:'city1',     name:'🌆 도시',     type:'photo', url:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=80', preview:'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=200&q=60' },
+  { id:'galaxy1',   name:'🌌 은하',     type:'photo', url:'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1920&q=80', preview:'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=200&q=60' },
+  // ── 커스텀 (사용자 사진) ──
+  { id:'custom',    name:'📸 내 사진',  type:'custom', preview:'linear-gradient(135deg,#2a2a3a,#3a3a5a)' },
+];
+
+let _wpAnimFrame = null;
+let _wpParticles = [];
+let _wpWeatherDrops = [];
+
+function getWallpaper() {
+  try { return JSON.parse(localStorage.getItem('linkle_wp_'+(currentUser?.id||'')) || '{"id":"none"}'); }
+  catch { return { id:'none' }; }
+}
+function setWallpaperPref(data) {
+  localStorage.setItem('linkle_wp_'+(currentUser.id), JSON.stringify(data));
+}
+
+function applyWallpaper(wpData) {
+  const layer = document.getElementById('wallpaperLayer');
+  const canvas = document.getElementById('wallpaperCanvas');
+  const appWrap = document.getElementById('appWrap');
+  if (!layer || !canvas) return;
+
+  // Stop existing animations
+  if (_wpAnimFrame) { cancelAnimationFrame(_wpAnimFrame); _wpAnimFrame = null; }
+  _wpWeatherDrops = [];
+  layer.innerHTML = '';
+  canvas.style.display = 'none';
+  appWrap.classList.remove('wp-dim');
+
+  const preset = WP_PRESETS.find(p => p.id === (wpData.id || 'none'));
+  if (!preset || preset.id === 'none') {
+    layer.style.background = '';
+    return;
+  }
+
+  appWrap.classList.add('wp-dim');
+
+  if (preset.type === 'gradient') {
+    layer.style.background = preset.value;
+    layer.style.backgroundSize = '200% 200%';
+    if (preset.animated) {
+      layer.style.animation = 'auroraShift 8s ease infinite';
+    }
+  } else if (preset.type === 'photo') {
+    const url = wpData.id === 'custom' ? wpData.url : preset.url;
+    if (url) {
+      layer.style.background = `url('${url}') center/cover no-repeat`;
+    }
+  } else if (preset.type === 'weather') {
+    layer.style.background = preset.bg;
+    startWeatherEffect(preset.weather);
+  } else if (preset.type === 'canvas') {
+    layer.style.background = preset.bg;
+    canvas.style.display = 'block';
+    startCanvasEffect(preset.effect);
+  }
+}
+
+// ── 날씨 효과 ──
+function startWeatherEffect(type) {
+  const layer = document.getElementById('wallpaperLayer');
+  const count = type === 'rain' ? 80 : 50;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = type === 'rain' ? 'rain-drop' : 'snow-flake';
+    const size = type === 'snow' ? (Math.random()*5+3) : 1;
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${size}px;
+      height:${type==='rain'?14:size}px;
+      animation-duration:${(Math.random()*1.5+0.7).toFixed(2)}s;
+      animation-delay:${(Math.random()*3).toFixed(2)}s;
+    `;
+    layer.appendChild(el);
+  }
+}
+
+// ── 캔버스 터치 파티클 효과 ──
+function startCanvasEffect(effect) {
+  const canvas = document.getElementById('wallpaperCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth  || window.innerWidth;
+    H = canvas.height = canvas.offsetHeight || window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  if (effect === 'stars') {
+    // Background stars
+    const stars = Array.from({length:120}, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.5 + 0.5,
+      o: Math.random()
+    }));
+    const particles = [];
+
+    canvas.addEventListener('mousemove', e => {
+      for (let i = 0; i < 3; i++) {
+        particles.push({
+          x: e.clientX - 240,
+          y: e.clientY,
+          vx: (Math.random()-0.5)*3,
+          vy: (Math.random()-0.5)*3,
+          r: Math.random()*3+1,
+          life: 1,
+          color: `hsl(${Math.random()*60+200},90%,75%)`
+        });
+      }
+    });
+    canvas.addEventListener('click', e => {
+      for (let i = 0; i < 20; i++) {
+        const angle = (i/20)*Math.PI*2;
+        particles.push({
+          x: e.clientX - 240, y: e.clientY,
+          vx: Math.cos(angle)*4, vy: Math.sin(angle)*4,
+          r: Math.random()*4+2, life: 1,
+          color: `hsl(${Math.random()*360},90%,75%)`
+        });
+      }
+    });
+
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      // Draw bg stars
+      stars.forEach(s => {
+        s.o += (Math.random()-0.5)*0.05;
+        s.o = Math.max(0.1, Math.min(1, s.o));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${s.o})`;
+        ctx.fill();
+      });
+      // Draw particles
+      for (let i = particles.length-1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05;
+        p.life -= 0.02;
+        if (p.life <= 0) { particles.splice(i,1); continue; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r*p.life, 0, Math.PI*2);
+        ctx.fillStyle = p.color.replace(')',`,${p.life})`).replace('hsl','hsla');
+        ctx.fill();
+      }
+      _wpAnimFrame = requestAnimationFrame(draw);
+    }
+    _wpAnimFrame = requestAnimationFrame(draw);
+
+  } else if (effect === 'fire') {
+    const particles = [];
+    let mx=W/2, my=H;
+    canvas.addEventListener('mousemove', e => { mx=e.clientX-240; my=e.clientY; });
+    canvas.style.pointerEvents = 'all';
+
+    function draw() {
+      ctx.fillStyle = 'rgba(16,5,0,0.15)';
+      ctx.fillRect(0,0,W,H);
+      for (let i=0;i<5;i++) {
+        particles.push({
+          x: mx+(Math.random()-0.5)*30,
+          y: my,
+          vx: (Math.random()-0.5)*2,
+          vy: -(Math.random()*4+2),
+          r: Math.random()*8+4,
+          life: 1
+        });
+      }
+      for (let i=particles.length-1;i>=0;i--) {
+        const p=particles[i];
+        p.x+=p.vx; p.y+=p.vy; p.r*=0.97; p.life-=0.025;
+        if(p.life<=0||p.r<0.5){particles.splice(i,1);continue;}
+        const grad=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+        grad.addColorStop(0,`rgba(255,220,50,${p.life})`);
+        grad.addColorStop(0.5,`rgba(255,80,0,${p.life*0.7})`);
+        grad.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=grad;
+        ctx.fill();
+      }
+      _wpAnimFrame=requestAnimationFrame(draw);
+    }
+    _wpAnimFrame=requestAnimationFrame(draw);
+
+  } else if (effect === 'ripple') {
+    const ripples = [];
+    canvas.style.pointerEvents = 'all';
+    canvas.addEventListener('click', e => {
+      ripples.push({ x:e.clientX-240, y:e.clientY, r:0, life:1, color:`hsl(${Math.random()*60+180},80%,65%)` });
+    });
+    canvas.addEventListener('mousemove', e => {
+      if (Math.random()<0.05) ripples.push({ x:e.clientX-240, y:e.clientY, r:0, life:0.5, color:'rgba(100,180,255,0.4)' });
+    });
+
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      // Dark water bg
+      const grad=ctx.createLinearGradient(0,0,0,H);
+      grad.addColorStop(0,'#001020'); grad.addColorStop(1,'#002040');
+      ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+      for(let i=ripples.length-1;i>=0;i--) {
+        const rp=ripples[i];
+        rp.r+=3; rp.life-=0.015;
+        if(rp.life<=0){ripples.splice(i,1);continue;}
+        ctx.beginPath();
+        ctx.arc(rp.x,rp.y,rp.r,0,Math.PI*2);
+        ctx.strokeStyle=typeof rp.color==='string'&&rp.color.startsWith('hsl')
+          ? rp.color.replace('hsl','hsla').replace(')',`,${rp.life})`)
+          : `rgba(100,200,255,${rp.life})`;
+        ctx.lineWidth=2*rp.life;
+        ctx.stroke();
+      }
+      _wpAnimFrame=requestAnimationFrame(draw);
+    }
+    _wpAnimFrame=requestAnimationFrame(draw);
+
+  } else if (effect === 'neon') {
+    const lines = [];
+    let mx=W/2, my=H/2;
+    canvas.style.pointerEvents = 'all';
+    canvas.addEventListener('mousemove', e => {
+      mx=e.clientX-240; my=e.clientY;
+      lines.push({ x1:mx, y1:my, x2:mx+(Math.random()-0.5)*80, y2:my+(Math.random()-0.5)*80,
+        life:1, color:`hsl(${Math.random()*120+240},100%,65%)`, w:Math.random()*2+0.5 });
+    });
+
+    function draw() {
+      ctx.fillStyle='rgba(5,5,21,0.12)';
+      ctx.fillRect(0,0,W,H);
+      for(let i=lines.length-1;i>=0;i--) {
+        const l=lines[i];
+        l.life-=0.025;
+        if(l.life<=0){lines.splice(i,1);continue;}
+        ctx.beginPath();
+        ctx.moveTo(l.x1,l.y1);
+        ctx.lineTo(l.x2,l.y2);
+        ctx.strokeStyle=l.color.replace('hsl','hsla').replace(')',`,${l.life})`);
+        ctx.lineWidth=l.w;
+        ctx.shadowBlur=8;
+        ctx.shadowColor=l.color;
+        ctx.stroke();
+        ctx.shadowBlur=0;
+      }
+      _wpAnimFrame=requestAnimationFrame(draw);
+    }
+    _wpAnimFrame=requestAnimationFrame(draw);
+  }
+}
+
+function renderWallpaperSettings() {
+  const cur = getWallpaper();
+  const customUrl = cur.id==='custom' ? cur.url : '';
+
+  // Group presets
+  const groups = [
+    { label:'기본',   ids:['none'] },
+    { label:'그라디언트', ids:['aurora','sunset','ocean','forest','cosmos'] },
+    { label:'날씨 애니메이션', ids:['rain','snow'] },
+    { label:'터치 인터랙티브', ids:['touch_star','touch_fire','touch_ripple','touch_neon'] },
+    { label:'자연/풍경 사진', ids:['beach1','mountain1','forest1','night1','aurora2','cafe1','city1','galaxy1'] },
+    { label:'내 사진', ids:['custom'] },
+  ];
+
+  return `
+    <div class="card" style="margin-top:16px">
+      <div class="cardHead"><div class="cardTitle">🖼 배경화면</div></div>
+      <div class="cardBody">
+        ${groups.map(g => `
+          <div style="margin-bottom:16px">
+            <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">${g.label}</div>
+            <div class="wpGrid">
+              ${g.ids.map(id => {
+                const p = WP_PRESETS.find(x=>x.id===id);
+                if (!p) return '';
+                const isActive = cur.id === id;
+                const previewStyle = p.type==='photo' || (p.id==='custom' && customUrl)
+                  ? '' : `style="background:${p.preview}"`;
+                return `<div class="wpTile ${isActive?'active':''}" onclick="selectWallpaper('${p.id}')" title="${p.name}">
+                  ${p.type==='photo'
+                    ? `<img src="${p.preview}" loading="lazy" onerror="this.style.display='none'">`
+                    : (p.id==='custom' && customUrl
+                        ? `<img src="${customUrl}" style="width:100%;height:100%;object-fit:cover">`
+                        : `<div style="width:100%;height:100%;background:${p.preview}"></div>`)
+                  }
+                  <div class="wpLabel">${p.name}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+
+        <div id="customPhotoUpload" style="${cur.id==='custom'?'':'display:none'}margin-top:8px">
+          <label style="font-size:12px;color:var(--text2);margin-bottom:6px;display:block">📸 사진 업로드 (최대 2MB)</label>
+          <input type="file" id="wpPhotoInput" accept="image/*"
+            style="color:var(--text2);font-size:12px;font-family:inherit"
+            onchange="handleWpPhotoUpload(event)" />
+        </div>
+
+        <div style="margin-top:12px">
+          <label style="font-size:12px;color:var(--text2);margin-bottom:6px;display:block">밝기 조절 (어두운 overlay)</label>
+          <input type="range" id="wpDimSlider" min="0" max="80" value="${cur.dim||45}"
+            style="width:100%;accent-color:var(--cyan)"
+            oninput="setWpDim(this.value)">
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function selectWallpaper(id) {
+  const cur = getWallpaper();
+  const newWp = { ...cur, id };
+  setWallpaperPref(newWp);
+  applyWallpaper(newWp);
+  // Show/hide custom upload
+  const uploadDiv = document.getElementById('customPhotoUpload');
+  if (uploadDiv) uploadDiv.style.display = id==='custom' ? '' : 'none';
+  // Update active tile
+  document.querySelectorAll('.wpTile').forEach(t => t.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+}
+
+function handleWpPhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2*1024*1024) { toast('이미지는 2MB 이하만 가능합니다', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const newWp = { id:'custom', url: e.target.result, dim: getWallpaper().dim||45 };
+    setWallpaperPref(newWp);
+    applyWallpaper(newWp);
+    toast('배경화면이 적용되었습니다 🖼');
+    // refresh tile preview
+    const tile = document.querySelector('.wpTile[onclick="selectWallpaper(\'custom\')"]');
+    if (tile) {
+      tile.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover"><div class="wpLabel">📸 내 사진</div>`;
+      tile.classList.add('active');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function setWpDim(val) {
+  const wp = getWallpaper();
+  wp.dim = parseInt(val);
+  setWallpaperPref(wp);
+  // Update overlay opacity
+  const style = document.getElementById('wpDimStyle') || (() => {
+    const s = document.createElement('style');
+    s.id = 'wpDimStyle';
+    document.head.appendChild(s);
+    return s;
+  })();
+  style.textContent = `.wp-dim::after { background: rgba(0,0,0,${(val/100).toFixed(2)}) !important; }`;
+}
+
+// ═══════════════════════════════════════════════
+// 링크 미리보기 (Link Preview)
+// ═══════════════════════════════════════════════
+let _previewCache = {};
+let _previewTimer = null;
+let _previewEl = null;
+
+function initLinkPreview() {
+  _previewEl = document.getElementById('linkPreviewPop');
+  // Global delegation - hide on scroll
+  document.getElementById('main').addEventListener('scroll', hideLinkPreview);
+}
+
+function showLinkPreview(url, targetEl) {
+  if (!url || !_previewEl) return;
+  clearTimeout(_previewTimer);
+  _previewTimer = setTimeout(async () => {
+    // Position
+    const rect = targetEl.getBoundingClientRect();
+    let top = rect.bottom + 8;
+    let left = rect.left;
+    // Don't overflow right edge
+    if (left + 300 > window.innerWidth - 20) left = window.innerWidth - 320;
+    // Don't overflow bottom
+    if (top + 260 > window.innerHeight) top = rect.top - 268;
+
+    _previewEl.style.top = top + 'px';
+    _previewEl.style.left = left + 'px';
+    _previewEl.style.position = 'fixed';
+    _previewEl.innerHTML = `<div class="lpLoading">🔍 미리보기 로딩 중...</div>`;
+    _previewEl.classList.add('show');
+
+    try {
+      let data = _previewCache[url];
+      if (!data) {
+        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=false`);
+        if (!res.ok) throw new Error('fetch failed');
+        const json = await res.json();
+        data = json.data;
+        _previewCache[url] = data;
+      }
+      if (!_previewEl.classList.contains('show')) return; // dismissed already
+
+      const domain = (() => { try { return new URL(url).hostname.replace('www.',''); } catch { return url; }})();
+      const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+      const img = data?.image?.url || data?.logo?.url || '';
+      const title = data?.title || domain;
+      const desc = data?.description || '';
+
+      _previewEl.innerHTML = `
+        ${img ? `<img class="lpImage" src="${esc(img)}" onerror="this.remove()" loading="lazy">` : ''}
+        <div class="lpBody">
+          <div class="lpFaviconRow">
+            <img class="lpFavicon" src="${esc(favicon)}" onerror="this.remove()">
+            <span class="lpDomain">${esc(domain)}</span>
+          </div>
+          ${title ? `<div class="lpTitle">${esc(title)}</div>` : ''}
+          ${desc  ? `<div class="lpDesc">${esc(desc)}</div>` : ''}
+        </div>
+      `;
+    } catch {
+      const domain = (() => { try { return new URL(url).hostname.replace('www.',''); } catch { return url; }})();
+      const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+      _previewEl.innerHTML = `
+        <div class="lpBody">
+          <div class="lpFaviconRow">
+            <img class="lpFavicon" src="${esc(favicon)}" onerror="this.remove()">
+            <span class="lpDomain">${esc(domain)}</span>
+          </div>
+          <div class="lpTitle">${esc(domain)}</div>
+          <div class="lpDesc" style="color:var(--text3)">미리보기를 불러올 수 없습니다.</div>
+        </div>
+      `;
+    }
+  }, 400);
+}
+
+function hideLinkPreview() {
+  clearTimeout(_previewTimer);
+  if (_previewEl) _previewEl.classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+// APP WIDGET SYSTEM
+// ═══════════════════════════════════════════════
+const APP_CATALOG = [
+  // 디자인
+  { id:'canva',       name:'캔바',        icon:'🎨', url:'https://www.canva.com',             cat:'디자인' },
+  { id:'figma',       name:'피그마',       icon:'🖌️', url:'https://www.figma.com',             cat:'디자인' },
+  // 생산성
+  { id:'notion',      name:'노션',         icon:'📝', url:'https://www.notion.so',             cat:'생산성' },
+  { id:'googledocs',  name:'구글 Docs',    icon:'📄', url:'https://docs.google.com',           cat:'생산성' },
+  { id:'googlesheets',name:'구글 Sheets',  icon:'📊', url:'https://sheets.google.com',         cat:'생산성' },
+  { id:'gdrive',      name:'구글 Drive',   icon:'💾', url:'https://drive.google.com',          cat:'생산성' },
+  { id:'trello',      name:'트렐로',        icon:'📋', url:'https://trello.com',               cat:'생산성' },
+  // 금융
+  { id:'naverstock',  name:'네이버 주식',   icon:'📈', url:'https://finance.naver.com',        cat:'금융' },
+  { id:'investing',   name:'인베스팅',      icon:'💹', url:'https://kr.investing.com',         cat:'금융' },
+  { id:'coinone',     name:'코인원',        icon:'🪙', url:'https://coinone.co.kr',             cat:'금융' },
+  { id:'upbit',       name:'업비트',        icon:'🔶', url:'https://upbit.com',                cat:'금융' },
+  // 개발
+  { id:'github',      name:'깃허브',        icon:'🐙', url:'https://github.com',              cat:'개발' },
+  { id:'vscode',      name:'VS Code',      icon:'💻', url:'https://vscode.dev',               cat:'개발' },
+  { id:'stackover',   name:'스택오버플로',  icon:'📚', url:'https://stackoverflow.com',        cat:'개발' },
+  // 커뮤니케이션
+  { id:'slack',       name:'슬랙',          icon:'💬', url:'https://slack.com',               cat:'커뮤니케이션' },
+  { id:'zoom',        name:'줌',            icon:'🎥', url:'https://zoom.us',                 cat:'커뮤니케이션' },
+  { id:'gmeet',       name:'구글 Meet',     icon:'📹', url:'https://meet.google.com',          cat:'커뮤니케이션' },
+  { id:'gmail',       name:'지메일',        icon:'📧', url:'https://mail.google.com',          cat:'커뮤니케이션' },
+  // 엔터테인먼트
+  { id:'youtube',     name:'유튜브',        icon:'▶️', url:'https://www.youtube.com',          cat:'엔터' },
+  { id:'spotify',     name:'스포티파이',    icon:'🎵', url:'https://open.spotify.com',         cat:'엔터' },
+  { id:'netflix',     name:'넷플릭스',      icon:'🎬', url:'https://www.netflix.com',          cat:'엔터' },
+  // AI
+  { id:'chatgpt',     name:'ChatGPT',      icon:'🤖', url:'https://chat.openai.com',          cat:'AI' },
+  { id:'claude',      name:'Claude',       icon:'⚡', url:'https://claude.ai',               cat:'AI' },
+  { id:'gemini',      name:'Gemini',       icon:'✨', url:'https://gemini.google.com',        cat:'AI' },
+  // 검색/포털
+  { id:'naver',       name:'네이버',        icon:'🟢', url:'https://www.naver.com',            cat:'포털' },
+  { id:'google',      name:'구글',          icon:'🔍', url:'https://www.google.com',           cat:'포털' },
+  { id:'kakaomaps',   name:'카카오맵',      icon:'🗺️', url:'https://map.kakao.com',            cat:'포털' },
+  // 쇼핑
+  { id:'coupang',     name:'쿠팡',          icon:'🛒', url:'https://www.coupang.com',          cat:'쇼핑' },
+  { id:'nshop',       name:'네이버 쇼핑',   icon:'🛍️', url:'https://shopping.naver.com',       cat:'쇼핑' },
+];
+
+function getUserApps() {
+  const key = 'linkle_apps_' + currentUser.id;
+  try { return JSON.parse(localStorage.getItem(key)) || ['canva','naverstock','youtube','notion','github']; }
+  catch { return ['canva','naverstock','youtube','notion','github']; }
+}
+function setUserApps(apps) {
+  localStorage.setItem('linkle_apps_' + currentUser.id, JSON.stringify(apps));
+}
+
+let _appEditing = false;
+
+function openAppCatalog() {
+  _appEditing = false;
+  renderCatalogGrid();
+  openModal('modalAppCatalog');
+}
+
+function renderCatalogGrid() {
+  const pinned = getUserApps();
+  const el = document.getElementById('catalogGridEl');
+  if (!el) return;
+
+  // Group by category
+  const cats = [...new Set(APP_CATALOG.map(a => a.cat))];
+  el.innerHTML = cats.map(cat => {
+    const apps = APP_CATALOG.filter(a => a.cat === cat);
+    return `<div style="grid-column:1/-1;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px">${cat}</div>` +
+      apps.map(a => {
+        const isPinned = pinned.includes(a.id);
+        return `<div class="catalogTile ${isPinned?'pinned':''}" onclick="toggleApp('${a.id}')" title="${a.name}">
+          <span class="catIcon">${a.icon}</span>
+          <span class="catName">${a.name}</span>
+        </div>`;
+      }).join('');
+  }).join('');
+  el.style.gridTemplateColumns = 'repeat(auto-fill, minmax(78px, 1fr))';
+}
+
+function toggleApp(appId) {
+  const apps = getUserApps();
+  const idx = apps.indexOf(appId);
+  if (idx === -1) apps.push(appId);
+  else apps.splice(idx, 1);
+  setUserApps(apps);
+  renderCatalogGrid();
+  renderDashboard(); // 대시보드 즉시 갱신
+}
+
+function renderAppWidget() {
+  const pinned = getUserApps();
+  const apps = pinned.map(id => APP_CATALOG.find(a => a.id === id)).filter(Boolean);
+
+  return `
+    <div class="card" style="margin-bottom:20px">
+      <div class="cardHead">
+        <span class="cardTitle">🧩 내 앱</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" id="editAppsBtn" onclick="toggleAppEdit()">✏️ 편집</button>
+          <button class="btn btn-outline btn-sm" onclick="openAppCatalog()">+ 앱 추가</button>
+        </div>
+      </div>
+      <div class="cardBody">
+        <div class="appGrid" id="appGridEl">
+          ${apps.map(a => `
+            <a class="appTile" href="${esc(a.url)}" target="_blank" rel="noopener" title="${a.name}" onclick="if(_appEditing){event.preventDefault();removeApp('${a.id}')}">
+              <button class="appRemoveBtn" title="제거">✕</button>
+              <span class="appIcon">${a.icon}</span>
+              <span class="appName">${a.name}</span>
+            </a>
+          `).join('')}
+          ${apps.length === 0 ? `
+            <div class="addAppTile" onclick="openAppCatalog()" style="grid-column:span 2;flex-direction:row;gap:8px;padding:20px">
+              <span style="font-size:20px">➕</span><span>앱을 추가하세요</span>
+            </div>` : `
+            <div class="addAppTile" onclick="openAppCatalog()">
+              <span style="font-size:20px">➕</span>
+              <span>추가</span>
+            </div>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleAppEdit() {
+  _appEditing = !_appEditing;
+  const grid = document.getElementById('appGridEl');
+  const btn  = document.getElementById('editAppsBtn');
+  if (grid) grid.classList.toggle('editing', _appEditing);
+  if (btn)  btn.textContent = _appEditing ? '✅ 완료' : '✏️ 편집';
+}
+
+function removeApp(appId) {
+  const apps = getUserApps();
+  setUserApps(apps.filter(id => id !== appId));
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const items = DB.get('items');
+  const teams = DB.get('teams');
+  const users = DB.get('users');
+  const myTeams = teams.filter(t => t.members.some(m => m.userId===currentUser.id));
+  const myItems = items.filter(i => i.ownerId===currentUser.id);
+  const pubItems = items.filter(i => i.scope==='public');
+  const reqs = DB.get('joinReqs');
+  const pendingReqs = reqs.filter(r => {
+    const t = teams.find(t=>t.id===r.teamId);
+    return t && t.leaderId===currentUser.id && r.status==='pending';
+  });
+
+  const recentPublic = pubItems.sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  const recentMine = myItems.sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+
+  document.getElementById('page-dashboard').innerHTML = `
+    <div class="pageHeader">
+      <div>
+        <div class="pageTitle">안녕하세요, ${currentUser.nickname}님 👋</div>
+        <div class="pageSub">링클 대시보드</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddLink(null)">+ 링크 추가</button>
+    </div>
+    <div class="grid3" style="margin-bottom:24px">
+      <div class="statCard">
+        <div class="statIcon">📁</div>
+        <div><div class="statNum">${myItems.length}</div><div class="statLabel">내 저장 항목</div></div>
+      </div>
+      <div class="statCard">
+        <div class="statIcon">👥</div>
+        <div><div class="statNum">${myTeams.length}</div><div class="statLabel">참여 팀</div></div>
+      </div>
+      <div class="statCard">
+        <div class="statIcon">🌐</div>
+        <div><div class="statNum">${pubItems.length}</div><div class="statLabel">공개 항목</div></div>
+      </div>
+    </div>
+    ${pendingReqs.length>0?`<div class="card" style="margin-bottom:20px;border-color:var(--yellow)">
+      <div class="cardHead"><span class="cardTitle">⚠️ 팀 가입 수락 대기 (${pendingReqs.length}건)</span><button class="btn btn-outline btn-sm" onclick="navigate('teams')">확인하기</button></div>
+    </div>`:''}
+    ${renderAppWidget()}
+    <div class="grid2">
+      <div class="card">
+        <div class="cardHead"><span class="cardTitle">최근 공개 항목</span><button class="btn btn-outline btn-sm" onclick="navigate('links')">전체 보기</button></div>
+        <div class="cardBody" style="padding:12px">
+          ${recentPublic.length===0?`<div class="emptyState"><div class="emptyIcon">📭</div><p>공개 항목 없음</p></div>`:
+          recentPublic.map(i=>miniItemCard(i)).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><span class="cardTitle">내 최근 항목</span><button class="btn btn-outline btn-sm" onclick="navigate('mylinks')">전체 보기</button></div>
+        <div class="cardBody" style="padding:12px">
+          ${recentMine.length===0?`<div class="emptyState"><div class="emptyIcon">📭</div><p>저장된 항목 없음</p></div>`:
+          recentMine.map(i=>miniItemCard(i)).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function miniItemCard(item) {
+  const users = DB.get('users');
+  const owner = users.find(u=>u.id===item.ownerId);
+  const isFile = item.type === 'file';
+  return `<div class="linkCard" style="margin-bottom:8px">
+    <div class="linkTypeIcon">${isFile?'📄':'🔗'}</div>
+    <div class="linkMeta" style="flex:1;overflow:hidden">
+      <div class="linkTitle">${esc(item.title)}</div>
+      ${isFile
+        ? `<div class="linkUrl" style="cursor:default;color:var(--text2)">${esc(item.filename||'-')}</div>`
+        : `<div class="linkUrl"
+            onclick="openLink('${esc(item.url)}')"
+            onmouseenter="showLinkPreview('${esc(item.url)}',this)"
+            onmouseleave="hideLinkPreview()"
+          >${esc(item.url||'-')}</div>`
+      }
+      ${owner?`<div style="margin-top:3px">${badgeHTML(owner)}</div>`:''}
+    </div>
+    <div style="display:flex;gap:4px;align-items:center">
+      ${isFile
+        ? `<button class="iconBtn" onclick="downloadFile('${item.id}')" style="color:var(--green)" title="다운로드">⬇️</button>`
+        : `<button class="iconBtn" onclick="openLink('${esc(item.url)}')" title="열기">🔗</button>`
+      }
+      <span class="tag ${scopeTag(item.scope)}">${scopeText(item.scope)}</span>
+    </div>
+  </div>`;
+}
+
+function scopeTag(s){ return s==='public'?'tag-blue':s==='team'?'tag-purple':'tag-yellow'; }
+function scopeText(s){ return s==='public'?'🌐 공개':s==='team'?'👥 팀':'🔒 비공개'; }
+
+// ═══════════════════════════════════════════════
+// PUBLIC LINKS PAGE
+// ═══════════════════════════════════════════════
+let linksFilter = {q:'', type:'all', tag:'', page:1};
+function renderLinks() {
+  const items = DB.get('items').filter(i => i.scope==='public');
+  const allTags = [...new Set(items.flatMap(i=>i.tags||[]))].sort();
+  const el = document.getElementById('page-links');
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">🌐 공개 저장소</div><div class="pageSub">누구나 볼 수 있는 공개 링크/파일</div></div>
+      <button class="btn btn-primary" onclick="openAddLink('public')">+ 공개 추가</button>
+    </div>
+    <div class="filterRow">
+      <input class="searchBox" placeholder="🔍 검색..." value="${linksFilter.q}" oninput="linksFilter.q=this.value;linksFilter.page=1;renderLinks()">
+      <select class="selectBox" onchange="linksFilter.type=this.value;linksFilter.page=1;renderLinks()">
+        <option value="all" ${linksFilter.type==='all'?'selected':''}>전체</option>
+        <option value="link" ${linksFilter.type==='link'?'selected':''}>링크만</option>
+        <option value="file" ${linksFilter.type==='file'?'selected':''}>파일만</option>
+      </select>
+      ${allTags.length?`<select class="selectBox" onchange="linksFilter.tag=this.value;linksFilter.page=1;renderLinks()">
+        <option value="">전체 태그</option>
+        ${allTags.map(t=>`<option value="${esc(t)}" ${linksFilter.tag===t?'selected':''}>🏷 #${esc(t)}</option>`).join('')}
+      </select>`:''}
+    </div>
+    <div id="linksList"></div>
+  `;
+  let filtered = items;
+  if (linksFilter.tag) filtered = filtered.filter(i => (i.tags||[]).includes(linksFilter.tag));
+  renderItemList(filtered, 'linksList', linksFilter, ()=>renderLinks());
+}
+
+function renderItemList(allItems, containerId, filter, rerender) {
+  let items = allItems;
+  if (filter.q) items = items.filter(i => i.title.toLowerCase().includes(filter.q.toLowerCase()) || (i.url||'').includes(filter.q));
+  if (filter.type !== 'all') items = items.filter(i => i.type===filter.type);
+  items = items.sort((a,b) => b.createdAt - a.createdAt);
+
+  const PER = 10;
+  const total = Math.ceil(items.length/PER);
+  const page = filter.page || 1;
+  const paged = items.slice((page-1)*PER, page*PER);
+
+  const el = document.getElementById(containerId);
+  if (!el) return;
+
+  if (paged.length === 0) {
+    el.innerHTML = `<div class="emptyState"><div class="emptyIcon">🔍</div><p>항목이 없습니다</p></div>`;
+    return;
+  }
+
+  const users = DB.get('users');
+  el.innerHTML = paged.map(item => {
+    const owner = users.find(u=>u.id===item.ownerId);
+    const ownerName = owner ? owner.nickname : '알 수 없음';
+    const isOwner = item.ownerId === currentUser.id;
+    const isAdmin = currentUser.role==='admin'||currentUser.role==='subadmin';
+    const canDel = isOwner || isAdmin;
+    const isFile = item.type === 'file';
+    const displayUrl = isFile ? item.filename : item.url;
+    const bmked = isBookmarked(item.id);
+    const isCanva = !isFile && isCanvaUrl(item.url||'');
+
+    const actionButtons = isFile
+      ? `<button class="iconBtn" title="다운로드" onclick="downloadFile('${item.id}')" style="color:var(--green)">⬇️</button>`
+      : isCanva
+        ? `<button class="iconBtn" title="${t('canvaView')}" onclick="openCanvaPost('${esc(item.url)}','${esc(item.title)}','${esc(ownerName)}')" style="color:#7638ff">🎨</button>
+           <button class="iconBtn" title="링크 열기" onclick="openLink('${esc(item.url)}')">🔗</button>`
+        : `<button class="iconBtn" title="링크 열기" onclick="openLink('${esc(item.url)}')">🔗</button>`;
+
+    // Canva items get a special card style
+    const cardStyle = isCanva
+      ? 'margin-bottom:10px;background:linear-gradient(135deg,rgba(118,56,255,.06),rgba(255,56,100,.04));border-color:rgba(118,56,255,.2);'
+      : 'margin-bottom:10px';
+
+    const titleClick = isFile ? '' : isCanva
+      ? `onclick="openCanvaPost('${esc(item.url)}','${esc(item.title)}','${esc(ownerName)}')" style="cursor:pointer"`
+      : `onclick="openLink('${esc(item.url)}')" style="cursor:pointer"`;
+
+    return `<div class="linkCard" style="${cardStyle}">
+      <div class="linkTypeIcon" style="cursor:${isFile?'default':'pointer'}" onclick="${isFile?'':isCanva?`openCanvaPost('${esc(item.url)}','${esc(item.title)}','${esc(ownerName)}')`:` openLink('${esc(item.url)}')`}">${isFile?'📄':isCanva?'🎨':'🔗'}</div>
+      <div class="linkMeta" style="flex:1;overflow:hidden">
+        <div class="linkTitle" ${titleClick}>${esc(item.title)}${isCanva?` <span class="canvaBadge" style="font-size:9px;padding:1px 6px;vertical-align:middle">Canva</span>`:''}</div>
+        ${isFile
+          ? `<div class="linkUrl" style="cursor:default;color:var(--text2)">${esc(displayUrl||'-')}${item.fileSize?` <span style="color:var(--text3)">(${fmtSize(item.fileSize)})</span>`:''}</div>`
+          : isCanva
+            ? `<div class="linkUrl" style="color:#a080ff;cursor:pointer" onclick="openCanvaPost('${esc(item.url)}','${esc(item.title)}','${esc(ownerName)}')"
+                onmouseenter="showLinkPreview('${esc(item.url)}',this)"
+                onmouseleave="hideLinkPreview()"
+                title="${esc(item.url)}"
+              >🎨 ${t('canvaView')} — ${esc(displayUrl||'-')}</div>`
+            : `<div class="linkUrl"
+                onclick="openLink('${esc(item.url)}')"
+                title="${esc(item.url)}"
+                onmouseenter="showLinkPreview('${esc(item.url)}',this)"
+                onmouseleave="hideLinkPreview()"
+              >${esc(displayUrl||'-')}</div>`
+        }
+        ${item.desc?`<div class="linkInfo" style="color:var(--text2)">${esc(item.desc)}</div>`:''}
+        ${item.tags&&item.tags.length?`<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:3px">${item.tags.map(t_=>`<span class="tagPill">#${esc(t_)}</span>`).join('')}</div>`:''}
+        <div class="linkInfo">
+          <span>👤 ${esc(ownerName)}</span>
+          ${owner?badgeHTML(owner):''}
+          <span>📅 ${timeAgo(item.createdAt)}</span>
+          <span class="tag ${scopeTag(item.scope)}">${scopeText(item.scope)}</span>
+        </div>
+      </div>
+      <div class="linkActions">
+        <button class="iconBtn bookmarkBtn ${bmked?'on':''}" title="${bmked?'즐겨찾기 해제':'즐겨찾기'}" onclick="toggleBookmark('${item.id}')">${bmked?'⭐':'☆'}</button>
+        ${actionButtons}
+        ${canDel?`<button class="iconBtn del" title="삭제" onclick="deleteItem('${item.id}')">🗑️</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  if (total > 1) {
+    el.innerHTML += `<div class="pagination">${Array.from({length:total},(_,i)=>`<button class="pageBtn ${page===i+1?'active':''}" onclick="filter.page=${i+1};(${rerender.toString()})()">${i+1}</button>`).join('')}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// MY LINKS PAGE
+// ═══════════════════════════════════════════════
+let myLinksFilter = {q:'', type:'all', scope:'all', tag:'', page:1};
+function renderMyLinks() {
+  const items = DB.get('items').filter(i => i.ownerId===currentUser.id);
+  const allTags = [...new Set(items.flatMap(i=>i.tags||[]))].sort();
+  const el = document.getElementById('page-mylinks');
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">📁 내 저장소</div><div class="pageSub">내가 저장한 모든 항목</div></div>
+      <button class="btn btn-primary" onclick="openAddLink(null)">+ 항목 추가</button>
+    </div>
+    <div class="filterRow">
+      <input class="searchBox" placeholder="🔍 검색..." value="${myLinksFilter.q}" oninput="myLinksFilter.q=this.value;myLinksFilter.page=1;renderMyLinks()">
+      <select class="selectBox" onchange="myLinksFilter.type=this.value;myLinksFilter.page=1;renderMyLinks()">
+        <option value="all">전체 유형</option>
+        <option value="link">링크만</option>
+        <option value="file">파일만</option>
+      </select>
+      <select class="selectBox" onchange="myLinksFilter.scope=this.value;myLinksFilter.page=1;renderMyLinks()">
+        <option value="all">전체 범위</option>
+        <option value="public">공개</option>
+        <option value="private">비공개</option>
+        <option value="team">팀</option>
+      </select>
+      ${allTags.length?`<select class="selectBox" onchange="myLinksFilter.tag=this.value;myLinksFilter.page=1;renderMyLinks()">
+        <option value="">전체 태그</option>
+        ${allTags.map(t=>`<option value="${esc(t)}" ${myLinksFilter.tag===t?'selected':''}>🏷 #${esc(t)}</option>`).join('')}
+      </select>`:''}
+    </div>
+    <div id="myLinksList"></div>
+  `;
+  let filtered = items;
+  if (myLinksFilter.scope !== 'all') filtered = filtered.filter(i=>i.scope===myLinksFilter.scope);
+  if (myLinksFilter.tag) filtered = filtered.filter(i=>(i.tags||[]).includes(myLinksFilter.tag));
+  renderItemList(filtered, 'myLinksList', myLinksFilter, ()=>renderMyLinks());
+}
+
+// ═══════════════════════════════════════════════
+// ADD LINK
+// ═══════════════════════════════════════════════
+let addLinkDefaultScope = null;
+function openAddLink(defaultScope) {
+  addLinkDefaultScope = defaultScope;
+  document.getElementById('addLinkTitle').value='';
+  document.getElementById('addLinkUrl').value='';
+  document.getElementById('addLinkDesc').value='';
+  document.getElementById('addLinkType').value='link';
+  document.getElementById('addFileInput').value='';
+  toggleFileInput();
+
+  const scopeSel = document.getElementById('addLinkScope');
+  if (defaultScope) scopeSel.value = defaultScope;
+  else scopeSel.value = 'public';
+
+  // Populate team select
+  const myTeams = DB.get('teams').filter(t => t.members.some(m=>m.userId===currentUser.id));
+  const teamSel = document.getElementById('addLinkTeam');
+  teamSel.innerHTML = myTeams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  handleScopeChange();
+  scopeSel.onchange = handleScopeChange;
+
+  openModal('modalAddLink');
+}
+
+function handleScopeChange() {
+  const v = document.getElementById('addLinkScope').value;
+  document.getElementById('teamSelectGroup').classList.toggle('hidden', v!=='team');
+}
+
+function toggleFileInput() {
+  const isFile = document.getElementById('addLinkType').value==='file';
+  document.getElementById('urlGroup').classList.toggle('hidden', isFile);
+  document.getElementById('fileGroup').classList.toggle('hidden', !isFile);
+}
+
+function submitAddLink() {
+  const title = document.getElementById('addLinkTitle').value.trim();
+  const type = document.getElementById('addLinkType').value;
+  const url = document.getElementById('addLinkUrl').value.trim();
+  const desc = document.getElementById('addLinkDesc').value.trim();
+  const scope = document.getElementById('addLinkScope').value;
+  const teamId = scope==='team' ? document.getElementById('addLinkTeam').value : null;
+  const fileInput = document.getElementById('addFileInput');
+
+  if (!title) { toast('제목을 입력하세요', 'err'); return; }
+  if (type==='link' && !url) { toast('URL을 입력하세요', 'err'); return; }
+  if (type==='file' && !fileInput.files.length) { toast('파일을 선택하세요', 'err'); return; }
+  if (scope==='team' && !teamId) { toast('팀을 선택하세요', 'err'); return; }
+
+  // ── 콘텐츠 검열 ──
+  if (type === 'link') {
+    const violation = checkContent(url, title, desc);
+    if (violation) {
+      // 게시물 차단 + 즉시 1년 밴
+      executeBan(currentUser.id, violation.reason, violation.matched, title);
+      closeModal('modalAddLink');
+      // 강제 로그아웃
+      doLogout();
+      // 로그인 화면에 밴 안내 표시
+      setTimeout(() => {
+        const msg = document.getElementById('loginMsg');
+        msg.className = 'authMsg err';
+        msg.innerHTML = `🚫 금지된 콘텐츠가 감지되어 계정이 1년간 정지되었습니다.<br>사유: ${esc(violation.reason)}`;
+      }, 200);
+      return;
+    }
+  }
+
+  const saveItem = (fileData, filename, fileSize, fileMime) => {
+    const item = {
+      id: 'i'+Date.now()+Math.random().toString(36).slice(2,6),
+      type,
+      title,
+      url: type==='link' ? (url.match(/^https?:\/\//) ? url : 'https://' + url) : null,
+      filename: filename || null,
+      fileData: fileData || null,
+      fileSize: fileSize || null,
+      fileMime: fileMime || null,
+      tags: [..._editingTags],
+      desc,
+      scope,
+      teamId,
+      ownerId: currentUser.id,
+      createdAt: Date.now()
+    };
+    const items = DB.get('items');
+    items.push(item);
+    try {
+      DB.set('items', items);
+      resetTagInput();
+      closeModal('modalAddLink');
+      toast('저장 완료!');
+      navigate(scope==='public'?'links':scope==='team'?'teams':'mylinks');
+    } catch(e) {
+      toast('파일이 너무 큽니다 (최대 ~3MB)', 'err');
+    }
+  };
+
+  if (type === 'file') {
+    const file = fileInput.files[0];
+    if (file.size > 3 * 1024 * 1024) {
+      toast('파일 크기는 3MB 이하만 가능합니다', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => saveItem(e.target.result, file.name, file.size, file.type);
+    reader.onerror = () => toast('파일 읽기 실패', 'err');
+    reader.readAsDataURL(file);
+  } else {
+    saveItem(null, null, null, null);
+  }
+}
+
+let _currentPage = 'dashboard';
+
+function deleteItem(id) {
+  showConfirm('항목 삭제', '이 항목을 삭제하시겠습니까?', '삭제', 'btn-danger', () => {
+    DB.set('items', DB.get('items').filter(i => i.id !== id));
+    toast('삭제 완료');
+    if (_currentPage === 'teams') renderTeams();
+    else if (_currentPage === 'links') renderLinks();
+    else if (_currentPage === 'admin') renderAdmin();
+    else renderMyLinks();
+  });
+}
+
+function downloadFile(itemId) {
+  const item = DB.get('items').find(i => i.id === itemId);
+  if (!item || !item.fileData) { toast('파일 데이터가 없습니다', 'err'); return; }
+  const a = document.createElement('a');
+  a.href = item.fileData;
+  a.download = item.filename || item.title;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function openLink(url) {
+  if (!url) return;
+  const fullUrl = url.match(/^https?:\/\//) ? url : 'https://' + url;
+  window.open(fullUrl, '_blank', 'noopener,noreferrer');
+}
+
+function fmtSize(bytes) {
+  if (!bytes) return '';
+  if (bytes < 1024) return bytes + 'B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + 'KB';
+  return (bytes/1024/1024).toFixed(1) + 'MB';
+}
+
+// ═══════════════════════════════════════════════
+// TEAMS PAGE
+// ═══════════════════════════════════════════════
+let selectedTeamId = null;
+let teamPageTab = 'links';
+
+function renderTeams() {
+  const teams = DB.get('teams');
+  const myTeams = teams.filter(t => t.members.some(m=>m.userId===currentUser.id));
+  const el = document.getElementById('page-teams');
+
+  if (!selectedTeamId && myTeams.length > 0) selectedTeamId = myTeams[0].id;
+
+  const selectedTeam = selectedTeamId ? teams.find(t=>t.id===selectedTeamId) : null;
+  const isMember = selectedTeam && selectedTeam.members.some(m=>m.userId===currentUser.id);
+  const isLeader = selectedTeam && selectedTeam.leaderId===currentUser.id;
+  const isAdmin = currentUser.role==='admin'||currentUser.role==='subadmin';
+
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">👥 팀</div><div class="pageSub">팀 관리 및 채팅</div></div>
+      <div class="inlineFlexGap">
+        <button class="btn btn-outline" onclick="openJoinTeamModal()">팀 가입 신청</button>
+        <button class="btn btn-primary" onclick="openModal('modalCreateTeam')">+ 팀 만들기</button>
+      </div>
+    </div>
+    <div class="teamDetailWrap">
+      <div class="teamDetailSide">
+        <div class="navLabel" style="margin-bottom:8px">내 팀</div>
+        ${myTeams.length===0?`<div style="color:var(--text3);font-size:13px;padding:12px 0">참여 팀이 없습니다</div>`:
+        myTeams.map(t=>{
+          const reqs = DB.get('joinReqs').filter(r=>r.teamId===t.id&&r.status==='pending');
+          return `<div class="teamCard ${t.isGhost?'ghost':''} ${selectedTeamId===t.id?'active':''}" onclick="selectedTeamId='${t.id}';teamPageTab='links';renderTeams()">
+            <div class="teamCardName">${t.isGhost?'👻 ':''} ${esc(t.name)} ${t.leaderId===currentUser.id?'👑':''}</div>
+            <div class="teamCardInfo">멤버 ${t.members.length}명 ${t.isGhost?'<span style="color:var(--purple);font-size:10px">• 비공개</span>':''} ${reqs.length>0?`<span class="tag tag-red" style="margin-left:6px">${reqs.length} 대기</span>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="teamDetailMain">
+        ${selectedTeam && isMember ? renderTeamDetail(selectedTeam, isLeader, isAdmin) : `
+          <div class="emptyState" style="margin-top:60px">
+            <div class="emptyIcon">👥</div>
+            <p>팀을 선택하거나 팀에 가입하세요</p>
+          </div>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderTeamDetail(team, isLeader, isAdmin) {
+  const members = team.members;
+  const users = DB.get('users');
+  const items = DB.get('items').filter(i => i.teamId===team.id);
+  const reqs = DB.get('joinReqs').filter(r=>r.teamId===team.id&&r.status==='pending');
+  const messages = DB.get('messages').filter(m=>m.teamId===team.id).sort((a,b)=>a.createdAt-b.createdAt);
+
+  // Ghost teams: no delete button for ANYONE
+  const canDelete = !team.isGhost && (isLeader || isAdmin);
+
+  return `
+    <div class="card">
+      <div class="cardHead">
+        <div>
+          <div class="cardTitle">${team.isGhost?'👻 ':''} ${esc(team.name)}</div>
+          ${team.isGhost?`<span class="tag tag-purple" style="margin-top:4px;display:inline-flex">비공개 팀</span>`:''}
+          ${team.desc?`<div style="font-size:12px;color:var(--text2);margin-top:4px">${esc(team.desc)}</div>`:''}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          ${isLeader && team.isGhost ? `<button class="copyLinkBtn" onclick="openInviteModal('${team.id}')">🔗 초대 링크</button>` : ''}
+          ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteTeam('${team.id}')">팀 해체</button>` : ''}
+        </div>
+      </div>
+      ${team.isGhost ? `<div class="ghostTeamBanner" style="margin:12px 16px 0;border-radius:8px">
+        <span>👻</span>
+        <span>이 팀은 비공개 팀입니다. 초대 링크 없이는 외부에서 찾거나 접근할 수 없습니다.</span>
+      </div>` : ''}
+      ${team.announcement ? `<div class="announcementBanner" style="margin:12px 16px 0">
+        <div class="annoIcon">📢</div>
+        <div class="annoBody">
+          <div class="annoTitle">공지사항</div>
+          <div>${esc(team.announcement)}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px">${team.annoAt ? timeAgo(team.annoAt) : ''}</div>
+        </div>
+        ${isLeader||isAdmin ? `<button class="iconBtn del" title="공지 삭제" onclick="removeAnnouncement('${team.id}')">✕</button>` : ''}
+      </div>` : ''}
+      <div class="cardBody" style="padding:0">
+        <div class="pageTabs" style="margin:0;padding:0 20px">
+          <button class="pageTab ${teamPageTab==='links'?'active':''}" onclick="teamPageTab='links';renderTeams()">📁 팀 파일/링크 (${items.length})</button>
+          <button class="pageTab ${teamPageTab==='chat'?'active':''}" onclick="teamPageTab='chat';renderTeams()">💬 팀 채팅</button>
+          <button class="pageTab ${teamPageTab==='members'?'active':''}" onclick="teamPageTab='members';renderTeams()">👥 멤버 (${members.length})</button>
+          ${(isLeader||isAdmin)?`<button class="pageTab ${teamPageTab==='notice'?'active':''}" onclick="teamPageTab='notice';renderTeams()">📢 공지 관리</button>`:''}
+          ${(isLeader||isAdmin)&&reqs.length>0?`<button class="pageTab ${teamPageTab==='reqs'?'active':''}" onclick="teamPageTab='reqs';renderTeams()">⚠️ 가입 요청 (${reqs.length})</button>`:''}
+        </div>
+        <div style="padding:16px 20px">
+          ${teamPageTab==='links'?renderTeamLinks(team,items,isLeader,isAdmin):''}
+          ${teamPageTab==='chat'?renderTeamChat(team,messages,users):''}
+          ${teamPageTab==='members'?renderTeamMembers(team,members,users,isLeader,isAdmin):''}
+          ${teamPageTab==='notice'?renderTeamNotice(team,isLeader,isAdmin):''}
+          ${teamPageTab==='reqs'?renderTeamRequests(team,reqs,users):''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTeamLinks(team, items, isLeader, isAdmin) {
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:13px;color:var(--text2)">팀 전용 파일 및 링크</span>
+      <button class="btn btn-primary btn-sm" onclick="openAddLink('team')">+ 추가</button>
+    </div>
+    ${items.length===0?`<div class="emptyState"><div class="emptyIcon">📭</div><p>팀 항목 없음</p></div>`:
+    items.sort((a,b)=>b.createdAt-a.createdAt).map(item => {
+      const owner = DB.get('users').find(u=>u.id===item.ownerId);
+      const canDel = item.ownerId===currentUser.id || isLeader || isAdmin;
+      const isFile = item.type === 'file';
+      return `<div class="linkCard" style="margin-bottom:8px">
+        <div class="linkTypeIcon">${isFile?'📄':'🔗'}</div>
+        <div class="linkMeta" style="flex:1;overflow:hidden">
+          <div class="linkTitle" style="cursor:${isFile?'default':'pointer'}" onclick="${isFile?'':` openLink('${esc(item.url)}')`}">${esc(item.title)}</div>
+          ${isFile
+            ? `<div class="linkUrl" style="cursor:default;color:var(--text2)">${esc(item.filename||'-')}${item.fileSize?` <span style="color:var(--text3)">(${fmtSize(item.fileSize)})</span>`:''}</div>`
+            : `<div class="linkUrl" onclick="openLink('${esc(item.url)}')">${esc(item.url||'-')}</div>`
+          }
+          ${item.desc?`<div style="font-size:12px;color:var(--text2);margin-top:3px">${esc(item.desc)}</div>`:''}
+          <div class="linkInfo"><span>👤 ${owner?owner.nickname:'?'}</span><span>📅 ${timeAgo(item.createdAt)}</span></div>
+        </div>
+        <div class="linkActions">
+          ${isFile
+            ? `<button class="iconBtn" title="다운로드" onclick="downloadFile('${item.id}')" style="color:var(--green)">⬇️</button>`
+            : `<button class="iconBtn" title="열기" onclick="openLink('${esc(item.url)}')">🔗</button>`
+          }
+          ${canDel?`<button class="iconBtn del" onclick="deleteItem('${item.id}')">🗑️</button>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function renderTeamChat(team, messages, users) {
+  const uiLang = getLang();
+  const html = `
+    <div id="chatArea">
+      <div class="chatMessages" id="chatMsgArea">
+        ${messages.length===0?`<div class="emptyState"><div class="emptyIcon">💬</div><p>아직 메시지가 없습니다</p></div>`:
+        messages.map(msg => {
+          const u = users.find(u=>u.id===msg.userId);
+          const name = u?u.nickname:'?';
+          const msgLang = detectLang(msg.text);
+          const showTransBtn = uiLang !== 'ko' && msgLang === 'ko'; // show translate if viewer is non-Korean and text is Korean
+          const msgId = msg.id || ('m'+msg.createdAt);
+          return `<div class="chatMsg">
+            <div class="avatar" style="background:linear-gradient(135deg,${strColor(msg.userId)})">${name[0]}</div>
+            <div class="chatMsgContent">
+              <div class="chatMsgMeta">
+                <span class="chatMsgName">${esc(name)}</span>
+                ${u?badgeHTML(u):''}
+                <span class="chatMsgTime">${timeAgo(msg.createdAt)}</span>
+                ${showTransBtn?`<button class="translateBtn" onclick="translateMessage('${msgId}',${JSON.stringify(msg.text)}.toString(),'${uiLang}',this)">${t('translateMsg')}</button>`:''}
+              </div>
+              <div class="chatMsgText">${esc(msg.text)}</div>
+              ${showTransBtn?`<div class="translatedText" id="trans_${msgId}" style="display:none"></div>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="chatInput">
+        <input type="text" id="chatMsgInput" placeholder="메시지 입력... (Enter 전송)" onkeydown="if(event.key==='Enter')sendChatMsg('${team.id}')" />
+        <button class="chatSendBtn" onclick="sendChatMsg('${team.id}')">${t('chatSend')}</button>
+      </div>
+    </div>
+  `;
+  setTimeout(()=>{
+    const area = document.getElementById('chatMsgArea');
+    if (area) area.scrollTop = area.scrollHeight;
+  }, 50);
+  return html;
+}
+
+function sendChatMsg(teamId) {
+  const input = document.getElementById('chatMsgInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const msgs = DB.get('messages');
+  msgs.push({ id:'m'+Date.now(), teamId, userId:currentUser.id, text, createdAt:Date.now() });
+  DB.set('messages', msgs);
+  input.value='';
+  renderTeams();
+  // scroll to bottom after render
+  setTimeout(()=>{
+    const area = document.getElementById('chatMsgArea');
+    if (area) area.scrollTop = area.scrollHeight;
+    teamPageTab='chat';
+  },10);
+}
+
+function renderTeamMembers(team, members, users, isLeader, isAdmin) {
+  return `
+    <div>
+      ${members.map(m => {
+        const u = users.find(u=>u.id===m.userId);
+        if (!u) return '';
+        const isMe = m.userId===currentUser.id;
+        const canKick = (isLeader||isAdmin) && !isMe && m.userId!==team.leaderId;
+        return `<div class="memberItem">
+          <div class="avatar">${u.nickname[0]}</div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:13px">${esc(u.nickname)}</div>
+            <div style="font-size:11px;color:var(--text2)">${u.username}</div>
+            ${badgeHTML(u)?`<div style="margin-top:3px">${badgeHTML(u)}</div>`:''}
+            ${(()=>{const chips=contactChipsHTML(u,currentUser.id);return chips?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">${chips}</div>`:''})()}
+          </div>
+          <div class="memberRole">
+            ${m.userId===team.leaderId?`<span class="tag tag-yellow">👑 팀장</span>`:
+              `<span class="tag tag-blue">멤버</span>`}
+          </div>
+          ${canKick?`<button class="btn btn-danger btn-sm" style="margin-left:8px" onclick="kickMember('${team.id}','${m.userId}')">강퇴</button>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderTeamRequests(team, reqs, users) {
+  return `
+    <div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">가입 신청을 수락/거절하세요</p>
+      ${reqs.map(r => {
+        const u = users.find(u=>u.id===r.userId);
+        if (!u) return '';
+        return `<div class="reqItem">
+          <div class="avatar">${u.nickname[0]}</div>
+          <div>
+            <div style="font-weight:600;font-size:13px">${esc(u.nickname)}</div>
+            <div style="font-size:11px;color:var(--text2)">${u.username} · ${timeAgo(r.createdAt)}</div>
+          </div>
+          <div class="reqActions">
+            <button class="btn btn-green btn-sm" onclick="handleJoinReq('${r.id}','approve')">수락</button>
+            <button class="btn btn-danger btn-sm" onclick="handleJoinReq('${r.id}','reject')">거절</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function handleJoinReq(reqId, action) {
+  const reqs = DB.get('joinReqs');
+  const req = reqs.find(r=>r.id===reqId);
+  if (!req) return;
+  req.status = action==='approve' ? 'approved' : 'rejected';
+  DB.set('joinReqs', reqs);
+
+  if (action==='approve') {
+    const teams = DB.get('teams');
+    const team = teams.find(t=>t.id===req.teamId);
+    if (team && !team.members.some(m=>m.userId===req.userId)) {
+      team.members.push({ userId:req.userId, role:'member' });
+      DB.set('teams', teams);
+    }
+    toast('가입 수락 완료');
+  } else {
+    toast('가입 거절 완료');
+  }
+  renderTeams();
+}
+
+function kickMember(teamId, userId) {
+  const users = DB.get('users');
+  const u = users.find(x=>x.id===userId);
+  const name = u ? u.nickname : '이 멤버';
+  showConfirm('멤버 강퇴', `${name}을 팀에서 강퇴하시겠습니까?`, '강퇴', 'btn-danger', () => {
+    const teams = DB.get('teams');
+    const team = teams.find(t=>t.id===teamId);
+    if (!team) return;
+    team.members = team.members.filter(m=>m.userId!==userId);
+    DB.set('teams', teams);
+    toast('강퇴 완료');
+    renderTeams();
+  });
+}
+
+function deleteTeam(teamId) {
+  const teams = DB.get('teams');
+  const team = teams.find(t=>t.id===teamId);
+  if (!team) return;
+  if (team.isGhost) {
+    toast('👻 비공개 팀은 해체할 수 없습니다', 'err');
+    return;
+  }
+  // Show dissolve modal
+  document.getElementById('dissolveTeamName').textContent = `"${team.name}" 팀의 모든 파일, 링크, 채팅이 영구 삭제됩니다.`;
+  document.getElementById('dissolveMsg').value = '';
+  document.getElementById('dissolveConfirmBtn').onclick = () => {
+    const farewellMsg = document.getElementById('dissolveMsg').value.trim();
+    closeModal('modalDissolve');
+    // Send notifications to all members except the leader
+    const notifs = DB.get('notifications');
+    team.members.forEach(m => {
+      notifs.push({
+        id: 'n' + Date.now() + Math.random().toString(36).slice(2,5),
+        userId: m.userId,
+        type: 'team_dissolved',
+        teamName: team.name,
+        leaderMsg: farewellMsg || null,
+        leaderName: currentUser.nickname,
+        read: false,
+        createdAt: Date.now()
+      });
+    });
+    DB.set('notifications', notifs);
+    // Delete team data
+    DB.set('teams', DB.get('teams').filter(t=>t.id!==teamId));
+    DB.set('items', DB.get('items').filter(i=>i.teamId!==teamId));
+    DB.set('messages', DB.get('messages').filter(m=>m.teamId!==teamId));
+    selectedTeamId = null;
+    toast('팀이 해체되었습니다');
+    updateBell();
+    renderTeams();
+  };
+  openModal('modalDissolve');
+}
+
+// ═══════════════════════════════════════════════
+// CREATE TEAM
+// ═══════════════════════════════════════════════
+let _selectedTeamType = 'public';
+
+function selectTeamType(type) {
+  _selectedTeamType = type;
+  document.getElementById('newTeamType').value = type;
+  const pubBtn = document.getElementById('typePublicBtn');
+  const ghostBtn = document.getElementById('typeGhostBtn');
+  const warn = document.getElementById('ghostTeamWarning');
+  if (type === 'ghost') {
+    pubBtn.style.border = '2px solid var(--border)';
+    pubBtn.style.background = 'var(--bg3)';
+    ghostBtn.style.border = '2px solid var(--purple)';
+    ghostBtn.style.background = 'rgba(188,140,255,.08)';
+    warn.style.display = 'block';
+  } else {
+    pubBtn.style.border = '2px solid var(--cyan2)';
+    pubBtn.style.background = 'rgba(31,111,235,.08)';
+    ghostBtn.style.border = '2px solid var(--border)';
+    ghostBtn.style.background = 'var(--bg3)';
+    warn.style.display = 'none';
+  }
+}
+
+function genToken() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function submitCreateTeam() {
+  const name = document.getElementById('newTeamName').value.trim();
+  const desc = document.getElementById('newTeamDesc').value.trim();
+  const isGhost = document.getElementById('newTeamType').value === 'ghost';
+  if (!name) { toast('팀 이름을 입력하세요', 'err'); return; }
+  const team = {
+    id: 't'+Date.now(),
+    name,
+    desc,
+    leaderId: currentUser.id,
+    members: [{ userId:currentUser.id, role:'leader' }],
+    isGhost: isGhost,
+    inviteToken: isGhost ? genToken() : null,
+    createdAt: Date.now()
+  };
+  const teams = DB.get('teams');
+  teams.push(team);
+  DB.set('teams', teams);
+  selectedTeamId = team.id;
+  closeModal('modalCreateTeam');
+  // reset form
+  _selectedTeamType = 'public';
+  selectTeamType('public');
+  toast(isGhost ? '👻 비공개 팀 생성 완료!' : '팀 생성 완료!');
+  renderTeams();
+  // auto-open invite modal for ghost teams
+  if (isGhost) setTimeout(() => openInviteModal(team.id), 400);
+}
+
+// ═══════════════════════════════════════════════
+// INVITE LINK SYSTEM
+// ═══════════════════════════════════════════════
+function openInviteModal(teamId) {
+  const teams = DB.get('teams');
+  const team = teams.find(t=>t.id===teamId);
+  if (!team || !team.isGhost) return;
+  const baseUrl = window.location.href.split('#')[0].split('?')[0];
+  const inviteUrl = `${baseUrl}?invite=${team.inviteToken}`;
+  document.getElementById('inviteLinkText').textContent = inviteUrl;
+  document.getElementById('modalInvite').dataset.teamId = teamId;
+  openModal('modalInvite');
+}
+
+function copyInviteLink() {
+  const text = document.getElementById('inviteLinkText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    toast('초대 링크 복사 완료! 👻');
+  }).catch(() => {
+    // fallback
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    toast('초대 링크 복사 완료! 👻');
+  });
+}
+
+function regenerateInviteToken() {
+  const teamId = document.getElementById('modalInvite').dataset.teamId;
+  showConfirm('링크 재발급', '기존 초대 링크가 무효화됩니다. 새 링크를 발급하시겠습니까?', '재발급', 'btn-danger', () => {
+    const teams = DB.get('teams');
+    const team = teams.find(t=>t.id===teamId);
+    if (!team) return;
+    team.inviteToken = genToken();
+    DB.set('teams', teams);
+    const baseUrl = window.location.href.split('#')[0].split('?')[0];
+    document.getElementById('inviteLinkText').textContent = `${baseUrl}?invite=${team.inviteToken}`;
+    toast('새 초대 링크 발급 완료');
+  });
+}
+
+// Check for invite token in URL on load
+function checkInviteUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('invite');
+  if (!token) return;
+  // Store for after login
+  sessionStorage.setItem('pendingInvite', token);
+  // Clean URL
+  const cleanUrl = window.location.href.split('?')[0];
+  window.history.replaceState({}, '', cleanUrl);
+}
+
+function processPendingInvite() {
+  const token = sessionStorage.getItem('pendingInvite');
+  if (!token) return;
+  sessionStorage.removeItem('pendingInvite');
+  const teams = DB.get('teams');
+  const team = teams.find(t => t.isGhost && t.inviteToken === token);
+  if (!team) { toast('유효하지 않은 초대 링크입니다', 'err'); return; }
+  if (team.members.some(m=>m.userId===currentUser.id)) {
+    toast('이미 가입된 팀입니다');
+    selectedTeamId = team.id;
+    navigate('teams');
+    return;
+  }
+  const reqs = DB.get('joinReqs');
+  const alreadyReq = reqs.some(r=>r.teamId===team.id&&r.userId===currentUser.id&&r.status==='pending');
+  if (alreadyReq) { toast('이미 가입 신청 중입니다'); return; }
+
+  // Show ghost join confirm modal
+  document.getElementById('ghostJoinTeamName').textContent = team.name;
+  document.getElementById('ghostJoinConfirmBtn').onclick = () => {
+    const reqs2 = DB.get('joinReqs');
+    reqs2.push({ id:'r'+Date.now(), teamId:team.id, userId:currentUser.id, status:'pending', createdAt:Date.now() });
+    DB.set('joinReqs', reqs2);
+    toast('👻 가입 신청 완료! 팀장의 수락을 기다리세요');
+    closeModal('modalGhostJoin');
+  };
+  openModal('modalGhostJoin');
+}
+
+
+function openJoinTeamModal() {
+  const teams = DB.get('teams');
+  const reqs = DB.get('joinReqs');
+  // Ghost teams are NEVER shown here — only invite link access
+  const joinableTeams = teams.filter(t => {
+    if (t.isGhost) return false;
+    const isMember = t.members.some(m=>m.userId===currentUser.id);
+    const alreadyReq = reqs.some(r=>r.teamId===t.id&&r.userId===currentUser.id&&r.status==='pending');
+    return !isMember && !alreadyReq;
+  });
+
+  const listEl = document.getElementById('joinTeamList');
+  listEl.innerHTML = joinableTeams.length===0
+    ? `<div class="emptyState"><div class="emptyIcon">🔍</div><p>가입 가능한 팀이 없습니다</p></div>`
+    : joinableTeams.map(t=>`
+        <div class="reqItem">
+          <div>
+            <div style="font-weight:700">${esc(t.name)}</div>
+            <div style="font-size:12px;color:var(--text2)">멤버 ${t.members.length}명</div>
+          </div>
+          <div class="reqActions">
+            <button class="btn btn-primary btn-sm" onclick="requestJoin('${t.id}')">가입 신청</button>
+          </div>
+        </div>
+      `).join('');
+
+  openModal('modalJoinTeam');
+}
+
+function requestJoin(teamId) {
+  const reqs = DB.get('joinReqs');
+  reqs.push({ id:'r'+Date.now(), teamId, userId:currentUser.id, status:'pending', createdAt:Date.now() });
+  DB.set('joinReqs', reqs);
+  toast('가입 신청 완료! 팀장의 수락을 기다리세요');
+  closeModal('modalJoinTeam');
+  renderTeams();
+}
+
+// ═══════════════════════════════════════════════
+// SEARCH PAGE
+// ═══════════════════════════════════════════════
+let searchQuery = '';
+function renderSearch() {
+  const el = document.getElementById('page-search');
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">🔍 통합 검색</div><div class="pageSub">팀, 링크, 파일을 한번에 검색</div></div>
+    </div>
+    <div style="position:relative;margin-bottom:24px">
+      <input id="globalSearchInput" class="searchBox"
+        style="width:100%;padding:14px 16px 14px 46px;font-size:16px;border-radius:12px;"
+        placeholder="🔍  팀 이름, 링크 제목, 파일명 검색..."
+        value="${esc(searchQuery)}"
+        oninput="searchQuery=this.value;doSearch()"
+        autofocus />
+    </div>
+    <div id="searchResults">
+      <div class="emptyState" style="margin-top:60px">
+        <div class="emptyIcon">🔎</div>
+        <p>검색어를 입력하세요</p>
+      </div>
+    </div>
+  `;
+  if (searchQuery) doSearch();
+}
+
+function doSearch() {
+  const q = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
+  searchQuery = q;
+  const resEl = document.getElementById('searchResults');
+  if (!resEl) return;
+
+  if (!q) {
+    resEl.innerHTML = `<div class="emptyState" style="margin-top:40px"><div class="emptyIcon">🔎</div><p>검색어를 입력하세요</p></div>`;
+    return;
+  }
+
+  const users = DB.get('users');
+  const items = DB.get('items');
+  const teams = DB.get('teams');
+
+  // ── Search Teams (NEVER include ghost teams) ──
+  const teamResults = teams.filter(t =>
+    !t.isGhost && (
+      t.name.toLowerCase().includes(q) ||
+      (t.desc||'').toLowerCase().includes(q)
+    )
+  );
+
+  // ── Search Links (public + mine + my team links) ──
+  const myTeamIds = teams.filter(t=>t.members.some(m=>m.userId===currentUser.id)).map(t=>t.id);
+  const visibleItems = items.filter(i =>
+    i.scope==='public' ||
+    i.ownerId===currentUser.id ||
+    (i.scope==='team' && myTeamIds.includes(i.teamId))
+  );
+  const linkResults = visibleItems.filter(i =>
+    i.type==='link' && (
+      i.title.toLowerCase().includes(q) ||
+      (i.url||'').toLowerCase().includes(q) ||
+      (i.desc||'').toLowerCase().includes(q)
+    )
+  );
+  const fileResults = visibleItems.filter(i =>
+    i.type==='file' && (
+      i.title.toLowerCase().includes(q) ||
+      (i.filename||'').toLowerCase().includes(q) ||
+      (i.desc||'').toLowerCase().includes(q)
+    )
+  );
+
+  const total = teamResults.length + linkResults.length + fileResults.length;
+
+  if (total === 0) {
+    resEl.innerHTML = `<div class="emptyState" style="margin-top:40px"><div class="emptyIcon">😞</div><p>"${esc(q)}"에 대한 결과가 없습니다</p></div>`;
+    return;
+  }
+
+  let html = `<p style="font-size:12px;color:var(--text2);margin-bottom:16px">총 <strong style="color:var(--cyan)">${total}개</strong> 결과</p>`;
+
+  // Teams
+  if (teamResults.length > 0) {
+    html += `<div class="searchResultSection">
+      <div class="sectionTitle">👥 팀 (${teamResults.length})</div>
+      ${teamResults.map(t => {
+        const leader = users.find(u=>u.id===t.leaderId);
+        const isMember = t.members.some(m=>m.userId===currentUser.id);
+        return `<div class="searchResultItem" onclick="${isMember?`selectedTeamId='${t.id}';teamPageTab='links';navigate('teams')`:`openJoinTeamFromSearch('${t.id}')`}">
+          <div class="searchResultIcon">👥</div>
+          <div style="flex:1">
+            <div class="searchResultTitle">${highlight(esc(t.name),q)}</div>
+            <div class="searchResultSub">${t.desc?highlight(esc(t.desc),q)+' · ':''} 멤버 ${t.members.length}명 · 팀장 ${leader?leader.nickname:'?'}</div>
+          </div>
+          <span class="tag ${isMember?'tag-green':'tag-blue'}">${isMember?'참여중':'가입하기'}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Links
+  if (linkResults.length > 0) {
+    html += `<div class="searchResultSection">
+      <div class="sectionTitle">🔗 링크 (${linkResults.length})</div>
+      ${linkResults.map(i => {
+        const owner = users.find(u=>u.id===i.ownerId);
+        return `<div class="searchResultItem" onclick="openLink('${i.url}')">
+          <div class="searchResultIcon">🔗</div>
+          <div style="flex:1">
+            <div class="searchResultTitle">${highlight(esc(i.title),q)}</div>
+            <div class="searchResultSub" style="color:var(--cyan)">${highlight(esc(i.url||''),q)}</div>
+            ${i.desc?`<div class="searchResultSub">${highlight(esc(i.desc),q)}</div>`:''}
+            <div class="searchResultSub">👤 ${owner?owner.nickname:'?'} · <span class="tag ${scopeTag(i.scope)}" style="vertical-align:middle">${scopeText(i.scope)}</span></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Files
+  if (fileResults.length > 0) {
+    html += `<div class="searchResultSection">
+      <div class="sectionTitle">📄 파일 (${fileResults.length})</div>
+      ${fileResults.map(i => {
+        const owner = users.find(u=>u.id===i.ownerId);
+        return `<div class="searchResultItem">
+          <div class="searchResultIcon">📄</div>
+          <div style="flex:1">
+            <div class="searchResultTitle">${highlight(esc(i.title),q)}</div>
+            <div class="searchResultSub">${highlight(esc(i.filename||''),q)}</div>
+            ${i.desc?`<div class="searchResultSub">${highlight(esc(i.desc),q)}</div>`:''}
+            <div class="searchResultSub">👤 ${owner?owner.nickname:'?'} · <span class="tag ${scopeTag(i.scope)}" style="vertical-align:middle">${scopeText(i.scope)}</span></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  resEl.innerHTML = html;
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark style="background:rgba(88,166,255,.3);color:var(--cyan);border-radius:2px;padding:0 2px">$1</mark>');
+}
+
+function openJoinTeamFromSearch(teamId) {
+  const teams = DB.get('teams');
+  const team = teams.find(t=>t.id===teamId);
+  if (!team || team.isGhost) { toast('접근할 수 없는 팀입니다', 'err'); return; }
+  const reqs = DB.get('joinReqs');
+  const alreadyReq = reqs.some(r=>r.teamId===teamId&&r.userId===currentUser.id&&r.status==='pending');
+  if (alreadyReq) { toast('이미 가입 신청 중입니다','err'); return; }
+  showConfirm('팀 가입 신청', `"${team.name}" 팀에 가입 신청하시겠습니까?`, '신청', 'btn-primary', () => {
+    const reqs2 = DB.get('joinReqs');
+    reqs2.push({ id:'r'+Date.now(), teamId, userId:currentUser.id, status:'pending', createdAt:Date.now() });
+    DB.set('joinReqs', reqs2);
+    toast('가입 신청 완료! 팀장의 수락을 기다리세요');
+    doSearch();
+  });
+}
+
+// ═══════════════════════════════════════════════
+// ADMIN PAGE
+// ═══════════════════════════════════════════════
+let adminTab = 'users';
+function renderAdmin() {
+  if (currentUser.role!=='admin' && currentUser.role!=='subadmin') {
+    document.getElementById('page-admin').innerHTML = `<div class="emptyState"><div class="emptyIcon">🚫</div><p>권한이 없습니다</p></div>`;
+    return;
+  }
+  const users = DB.get('users');
+  const teams = DB.get('teams');
+  const items = DB.get('items');
+  const isAdmin = currentUser.role==='admin';
+
+  document.getElementById('page-admin').innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">⚙️ 관리자 패널</div><div class="pageSub">사이트 관리</div></div>
+    </div>
+    <div class="grid3" style="margin-bottom:20px">
+      <div class="statCard"><div class="statIcon">👤</div><div><div class="statNum">${users.length}</div><div class="statLabel">전체 회원</div></div></div>
+      <div class="statCard"><div class="statIcon">👥</div><div><div class="statNum">${teams.length}</div><div class="statLabel">전체 팀</div></div></div>
+      <div class="statCard"><div class="statIcon">📁</div><div><div class="statNum">${items.length}</div><div class="statLabel">전체 항목</div></div></div>
+      <div class="statCard" style="border-color:rgba(248,81,73,.3)"><div class="statIcon">🚫</div><div><div class="statNum" style="color:var(--red)">${users.filter(u=>isBanned(u)).length}</div><div class="statLabel">밴된 회원</div></div></div>
+    </div>
+    <div class="pageTabs">
+      <button class="pageTab ${adminTab==='users'?'active':''}" onclick="adminTab='users';renderAdmin()">회원 관리</button>
+      <button class="pageTab ${adminTab==='bans'?'active':''}" onclick="adminTab='bans';renderAdmin()">🚫 밴 관리</button>
+      <button class="pageTab ${adminTab==='badges'?'active':''}" onclick="adminTab='badges';renderAdmin()">🏅 배지 관리</button>
+      <button class="pageTab ${adminTab==='items'?'active':''}" onclick="adminTab='items';renderAdmin()">항목 관리</button>
+      <button class="pageTab ${adminTab==='teams'?'active':''}" onclick="adminTab='teams';renderAdmin()">팀 관리</button>
+    </div>
+    <div class="card">
+      <div class="cardBody">
+        ${adminTab==='users'?renderAdminUsers(users, isAdmin):''}
+        ${adminTab==='bans'?renderAdminBans(users):''}
+        ${adminTab==='badges'?renderAdminBadges(users):''}
+        ${adminTab==='items'?renderAdminItems(items, users):''}
+        ${adminTab==='teams'?renderAdminTeams(teams, users):''}
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminBans(users) {
+  const banned = users.filter(u => isBanned(u));
+  if (banned.length === 0) return `<div class="emptyState"><div class="emptyIcon">✅</div><p>현재 밴된 회원이 없습니다</p></div>`;
+  return `
+    <div style="margin-bottom:12px;font-size:12px;color:var(--text3)">자동 검열로 밴된 회원 목록입니다. 억울한 경우 관리자가 수동 해제할 수 있습니다.</div>
+    ${banned.map(u => `
+      <div class="adminUserRow" style="border:1px solid rgba(248,81,73,.2);border-radius:8px;margin-bottom:8px;background:rgba(248,81,73,.03)">
+        <div class="avatar" style="background:linear-gradient(135deg,#f85149,#a0120e)">${u.nickname[0]}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${esc(u.nickname)} <span style="color:var(--text3);font-weight:400">(${esc(u.username)})</span></div>
+          <div style="font-size:11px;color:var(--red);margin-top:2px">🚫 ${esc(u.banReason||'규정 위반')} — <code style="color:var(--red)">${esc(u.banMatched||'')}</code></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">
+            밴 항목: "${esc(u.banItemTitle||'-')}" &nbsp;|&nbsp;
+            해제일: <strong>${banDateStr(u.banUntil)}</strong> &nbsp;|&nbsp;
+            밴 적용: ${timeAgo(u.banAt)}
+          </div>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="unbanUser('${u.id}')">밴 해제</button>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderAdminUsers(users, isAdmin) {
+  return users.map(u => {
+    const isMe = u.id===currentUser.id;
+    const isTargetAdmin = u.role==='admin';
+    const banned = isBanned(u);
+    return `<div class="adminUserRow" ${banned?'style="opacity:.7;background:rgba(248,81,73,.03)"':''}>
+      <div class="avatar">${u.nickname[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13px">${esc(u.nickname)} (${esc(u.username)})</div>
+        <div style="font-size:11px;color:var(--text2)">${timeAgo(u.createdAt)} 가입</div>
+        ${banned?`<div style="font-size:11px;color:var(--red);margin-top:2px">🚫 밴 ~ ${banDateStr(u.banUntil)}</div>`:''}
+        ${badgeHTML(u)?`<div style="margin-top:4px">${badgeHTML(u)}</div>`:''}
+      </div>
+      <div style="margin-left:8px;flex-shrink:0">
+        <span class="tag ${banned?'tag-red2':u.role==='admin'?'tag-yellow':u.role==='subadmin'?'tag-orange':'tag-blue'}">${banned?'🚫 밴':roleLabel(u.role)}</span>
+      </div>
+      <div class="adminActions">
+        <button class="btn btn-outline btn-sm" onclick="openBadgeModal('${u.id}')">🏅 배지</button>
+        ${banned?`<button class="btn btn-green btn-sm" onclick="unbanUser('${u.id}')">밴 해제</button>`:''}
+        ${isAdmin && !isMe && !isTargetAdmin && !banned?`
+          ${u.role==='subadmin'
+            ?`<button class="btn btn-outline btn-sm" onclick="setSubAdmin('${u.id}',false)">부관리자 해제</button>`
+            :`<button class="btn btn-primary btn-sm" onclick="setSubAdmin('${u.id}',true)">부관리자 지정</button>`}
+          <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">삭제</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminBadges(users) {
+  return `
+    <div style="margin-bottom:16px">
+      <p style="font-size:13px;color:var(--text2)">회원을 선택해 배지를 부여하거나 압수하세요.</p>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px">
+        ${BADGES.map(b=>`<span class="badge ${b.cls}" title="${b.desc}">${b.emoji} ${b.name} — ${b.desc}</span>`).join('')}
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      ${users.filter(u=>u.role!=='admin').map(u => `
+        <div class="adminUserRow" style="flex-wrap:wrap;gap:8px">
+          <div class="avatar">${u.nickname[0]}</div>
+          <div style="flex:1;min-width:140px">
+            <div style="font-weight:600;font-size:13px">${esc(u.nickname)}</div>
+            <div style="margin-top:4px">${badgeHTML(u)||'<span style="font-size:11px;color:var(--text3)">배지 없음</span>'}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openBadgeModal('${u.id}')">🏅 배지 관리</button>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+
+function renderAdminItems(items, users) {
+  if (items.length===0) return `<div class="emptyState"><div class="emptyIcon">📭</div><p>항목 없음</p></div>`;
+  return `<table class="table"><thead><tr><th>유형</th><th>제목</th><th>범위</th><th>소유자</th><th>날짜</th><th></th></tr></thead><tbody>
+    ${items.sort((a,b)=>b.createdAt-a.createdAt).map(i=>{
+      const owner = users.find(u=>u.id===i.ownerId);
+      const isFile = i.type === 'file';
+      return `<tr>
+        <td>${isFile?'📄 파일':'🔗 링크'}</td>
+        <td>${esc(i.title)}</td>
+        <td><span class="tag ${scopeTag(i.scope)}">${scopeText(i.scope)}</span></td>
+        <td>${owner?owner.nickname:'?'}</td>
+        <td>${timeAgo(i.createdAt)}</td>
+        <td style="display:flex;gap:6px;align-items:center">
+          ${isFile
+            ? `<button class="btn btn-green btn-sm" onclick="downloadFile('${i.id}')">⬇️ 다운</button>`
+            : `<button class="btn btn-outline btn-sm" onclick="openLink('${esc(i.url)}')">🔗 열기</button>`
+          }
+          <button class="btn btn-danger btn-sm" onclick="deleteItem('${i.id}')">삭제</button>
+        </td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+function renderAdminTeams(teams, users) {
+  if (teams.length===0) return `<div class="emptyState"><div class="emptyIcon">👥</div><p>팀 없음</p></div>`;
+  return `<table class="table"><thead><tr><th>팀 이름</th><th>유형</th><th>팀장</th><th>멤버</th><th>생성일</th><th></th></tr></thead><tbody>
+    ${teams.map(t=>{
+      const leader = users.find(u=>u.id===t.leaderId);
+      return `<tr>
+        <td style="font-weight:600">${t.isGhost?'👻 ':''}${esc(t.name)}</td>
+        <td>${t.isGhost
+          ?`<span class="tag tag-purple">비공개</span>`
+          :`<span class="tag tag-blue">공개</span>`}</td>
+        <td>${leader?leader.nickname:'?'}</td>
+        <td>${t.members.length}명</td>
+        <td>${timeAgo(t.createdAt)}</td>
+        <td>${t.isGhost
+          ? `<span style="font-size:11px;color:var(--text3)">해체 불가</span>`
+          : `<button class="btn btn-danger btn-sm" onclick="deleteTeam('${t.id}')">해체</button>`}
+        </td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+function setSubAdmin(userId, set) {
+  const users = DB.get('users');
+  const u = users.find(u=>u.id===userId);
+  if (!u) return;
+  u.role = set ? 'subadmin' : 'user';
+  DB.set('users', users);
+  toast(set?`${u.nickname}을 부관리자로 지정했습니다`:`${u.nickname}의 부관리자를 해제했습니다`);
+  renderAdmin();
+}
+
+function deleteUser(userId) {
+  const users = DB.get('users');
+  const u = users.find(x=>x.id===userId);
+  const name = u ? u.nickname : '이 회원';
+  showConfirm('회원 삭제', `${name} 회원을 삭제하시겠습니까? 해당 회원의 모든 항목도 삭제됩니다.`, '삭제', 'btn-danger', () => {
+    DB.set('users', DB.get('users').filter(u=>u.id!==userId));
+    DB.set('items', DB.get('items').filter(i=>i.ownerId!==userId));
+    toast('회원 삭제 완료');
+    renderAdmin();
+  });
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// PROFILE PAGE
+// ═══════════════════════════════════════════════
+
+// 공개 범위 레이블
+const VIS_LABELS = { all:'🌐 전체 공개', team:'👥 같은 팀원만', none:'🔒 비공개' };
+
+// 특정 시청자(viewerId)가 대상(user)의 연락처를 볼 수 있는지 판단
+function canViewContact(user, fieldVis, viewerId) {
+  if (!user[fieldVis] || user[fieldVis] === 'none') return false;
+  if (user[fieldVis] === 'all') return true;
+  if (user[fieldVis] === 'team') {
+    // 같은 팀에 있는지 확인
+    const teams = DB.get('teams');
+    return teams.some(t =>
+      t.members.some(m => m.userId === user.id) &&
+      t.members.some(m => m.userId === viewerId)
+    );
+  }
+  return false;
+}
+
+// 연락처 칩 HTML 생성 (viewer 기준 공개 여부 적용)
+function contactChipsHTML(user, viewerId) {
+  let html = '';
+  const isOwner = user.id === viewerId;
+
+  if (user.kakaoId) {
+    const canSee = isOwner || canViewContact(user, 'kakaoVis', viewerId);
+    if (canSee) {
+      html += `<a class="contactChip chip-kakao" href="https://open.kakao.com/o/${esc(user.kakaoId)}" target="_blank" title="카카오톡 오픈채팅">
+        💬 ${esc(user.kakaoId)}
+      </a>`;
+    }
+  }
+  if (user.phone) {
+    const canSee = isOwner || canViewContact(user, 'phoneVis', viewerId);
+    if (canSee) {
+      html += `<a class="contactChip chip-phone" href="tel:${esc(user.phone)}" title="전화하기">
+        📱 ${esc(user.phone)}
+      </a>`;
+    }
+  }
+  return html;
+}
+
+function renderProfile() {
+  const el = document.getElementById('page-profile');
+  // Reload fresh user data
+  const users = DB.get('users');
+  const u = users.find(x => x.id === currentUser.id);
+  if (u) currentUser = u;
+
+  const totalTime = getAccumulatedTime(currentUser.id);
+  const hours = Math.floor(totalTime / 3600000);
+  const minutes = Math.floor((totalTime % 3600000) / 60000);
+  const myItems = DB.get('items').filter(i => i.ownerId === currentUser.id);
+  const myTeams = DB.get('teams').filter(t => t.members.some(m => m.userId === currentUser.id));
+
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">👤 내 프로필</div><div class="pageSub">프로필 및 연락처 설정</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start">
+
+      <!-- 왼쪽: 프로필 카드 -->
+      <div class="card">
+        <div class="cardBody" style="text-align:center;padding:28px 20px">
+          <div class="avatar" style="width:64px;height:64px;font-size:26px;margin:0 auto 12px;background:linear-gradient(135deg,${strColor(currentUser.id)})">${currentUser.nickname[0]}</div>
+          <div style="font-size:18px;font-weight:800;margin-bottom:2px">${esc(currentUser.nickname)}</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:10px">@${esc(currentUser.username)}</div>
+          <div style="margin-bottom:12px">${roleLabel(currentUser.role)}</div>
+          ${badgeHTML(currentUser)||'<div style="font-size:12px;color:var(--text3)">배지 없음</div>'}
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:6px">
+            ${contactChipsHTML(currentUser, currentUser.id)}
+          </div>
+          <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+            <div style="background:var(--bg3);border-radius:8px;padding:10px">
+              <div style="font-size:16px;font-weight:800;color:var(--cyan)">${myItems.length}</div>
+              <div style="font-size:10px;color:var(--text3)">게시물</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:8px;padding:10px">
+              <div style="font-size:16px;font-weight:800;color:var(--green)">${myTeams.length}</div>
+              <div style="font-size:10px;color:var(--text3)">팀</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:8px;padding:10px">
+              <div style="font-size:16px;font-weight:800;color:var(--purple)">${hours}h ${minutes}m</div>
+              <div style="font-size:10px;color:var(--text3)">이용시간</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 설정 폼 -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="cardHead"><div class="cardTitle">💬 카카오톡 연결</div></div>
+          <div class="cardBody">
+            <p style="font-size:12px;color:var(--text3);margin-bottom:14px">카카오 오픈채팅 ID 또는 카카오톡 아이디를 입력하세요. (선택 사항)</p>
+            <div class="formGroup">
+              <label>카카오톡 ID / 오픈채팅 링크 코드</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="profileKakao" placeholder="예) open_chat_code 또는 카카오ID"
+                  value="${esc(currentUser.kakaoId||'')}"
+                  style="flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+              </div>
+            </div>
+            <div class="formGroup">
+              <label>카카오 공개 범위</label>
+              <select class="selectBox" id="profileKakaoVis" style="width:100%">
+                <option value="none" ${(currentUser.kakaoVis||'none')==='none'?'selected':''}>🔒 비공개</option>
+                <option value="team" ${currentUser.kakaoVis==='team'?'selected':''}>👥 같은 팀원만</option>
+                <option value="all"  ${currentUser.kakaoVis==='all'?'selected':''}>🌐 전체 공개</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="cardHead"><div class="cardTitle">📱 연락처 연결</div></div>
+          <div class="cardBody">
+            <p style="font-size:12px;color:var(--text3);margin-bottom:14px">전화번호 또는 이메일 등 연락처를 등록하세요. (선택 사항)</p>
+            <div class="formGroup">
+              <label>연락처 (전화번호 / 이메일 등)</label>
+              <input type="text" id="profilePhone" placeholder="예) 010-1234-5678 또는 email@example.com"
+                value="${esc(currentUser.phone||'')}"
+                style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+            </div>
+            <div class="formGroup">
+              <label>연락처 공개 범위</label>
+              <select class="selectBox" id="profilePhoneVis" style="width:100%">
+                <option value="none" ${(currentUser.phoneVis||'none')==='none'?'selected':''}>🔒 비공개</option>
+                <option value="team" ${currentUser.phoneVis==='team'?'selected':''}>👥 같은 팀원만</option>
+                <option value="all"  ${currentUser.phoneVis==='all'?'selected':''}>🌐 전체 공개</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:right">
+          <button class="btn btn-primary" onclick="saveProfile()" style="padding:12px 28px;font-size:15px">💾 저장</button>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="cardHead"><div class="cardTitle">🔐 비밀번호 변경</div></div>
+          <div class="cardBody">
+            <div class="formGroup">
+              <label>현재 비밀번호</label>
+              <input type="password" id="pwCur" placeholder="현재 비밀번호 입력"
+                style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+            </div>
+            <div class="formGroup">
+              <label>새 비밀번호 (8자 이상)</label>
+              <input type="password" id="pwNew" placeholder="새 비밀번호 입력"
+                style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+            </div>
+            <div class="formGroup">
+              <label>새 비밀번호 확인</label>
+              <input type="password" id="pwNew2" placeholder="새 비밀번호 재입력"
+                style="width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+            </div>
+            <div id="pwMsg" class="authMsg" style="margin-bottom:10px"></div>
+            <button class="btn btn-primary" onclick="changePassword()">비밀번호 변경</button>
+          </div>
+        </div>
+        ${renderWallpaperSettings()}
+      </div>
+    </div>
+  `;
+}
+
+function saveProfile() {
+  const kakaoId  = document.getElementById('profileKakao').value.trim();
+  const kakaoVis = document.getElementById('profileKakaoVis').value;
+  const phone    = document.getElementById('profilePhone').value.trim();
+  const phoneVis = document.getElementById('profilePhoneVis').value;
+
+  const users = DB.get('users');
+  const u = users.find(x => x.id === currentUser.id);
+  if (!u) return;
+
+  u.kakaoId  = kakaoId  || null;
+  u.kakaoVis = kakaoId  ? kakaoVis : 'none';
+  u.phone    = phone    || null;
+  u.phoneVis = phone    ? phoneVis : 'none';
+
+  DB.set('users', users);
+  currentUser = u;
+  toast('프로필이 저장되었습니다 ✅');
+  renderProfile();
+}
+
+function updateBell() {
+  const notifs = DB.get('notifications').filter(n => n.userId === currentUser.id && !n.read);
+  const count = notifs.length;
+  const dot = document.getElementById('bellDot');
+  const badge = document.getElementById('bellCount');
+  if (dot) dot.classList.toggle('on', count > 0);
+  if (badge) {
+    badge.style.display = count > 0 ? '' : 'none';
+    badge.textContent = count > 9 ? '9+' : count;
+  }
+}
+
+function renderNotifs() {
+  const allNotifs = DB.get('notifications').filter(n => n.userId === currentUser.id)
+    .sort((a,b) => b.createdAt - a.createdAt);
+
+  // Mark all as read
+  const notifs = DB.get('notifications');
+  notifs.forEach(n => { if (n.userId === currentUser.id) n.read = true; });
+  DB.set('notifications', notifs);
+  updateBell();
+
+  const el = document.getElementById('page-notifs');
+  el.innerHTML = `
+    <div class="pageHeader">
+      <div><div class="pageTitle">🔔 알림</div><div class="pageSub">받은 알림 목록</div></div>
+      ${allNotifs.length>0?`<button class="btn btn-outline btn-sm" onclick="clearAllNotifs()">전체 삭제</button>`:''}
+    </div>
+    <div class="card" style="${allNotifs.length===0?'':'padding:0'}">
+      ${allNotifs.length===0
+        ? `<div class="cardBody"><div class="emptyState"><div class="emptyIcon">🔔</div><p>알림이 없습니다</p></div></div>`
+        : allNotifs.map(n => renderNotifItem(n)).join('')
+      }
+    </div>
+  `;
+}
+
+function renderNotifItem(n) {
+  if (n.type === 'team_dissolved') {
+    return `<div class="notifItem ${n.read?'':'unread'}">
+      <div class="notifIcon">💔</div>
+      <div class="notifBody">
+        <div class="notifTitle">팀 해체 알림</div>
+        <div class="notifMsg">
+          <strong style="color:var(--text)">${esc(n.teamName)}</strong> 팀이 해체되었습니다.
+          ${n.leaderMsg
+            ? `<div style="margin-top:6px;padding:8px 12px;background:var(--bg3);border-left:3px solid var(--border2);border-radius:0 6px 6px 0;color:var(--text2);font-style:italic">
+                "${esc(n.leaderMsg)}"<br>
+                <span style="font-size:11px;color:var(--text3);font-style:normal">— ${esc(n.leaderName)}</span>
+               </div>`
+            : `<span style="color:var(--text3)"> (${esc(n.leaderName)})</span>`
+          }
+        </div>
+        <div class="notifTime">${timeAgo(n.createdAt)}</div>
+      </div>
+      ${!n.read?`<div class="notifUnreadDot"></div>`:''}
+    </div>`;
+  }
+  if (n.type === 'auto_ban') {
+    return `<div class="notifItem ${n.read?'':'unread'}">
+      <div class="notifIcon">🚫</div>
+      <div class="notifBody">
+        <div class="notifTitle">자동 검열 알림 — 계정 정지</div>
+        <div class="notifMsg">
+          <strong style="color:var(--red)">${esc(n.bannedNick)}</strong> (${esc(n.bannedUsername)}) 님이 금지 콘텐츠를 업로드하여 자동 1년 밴 처리되었습니다.<br>
+          사유: <span style="color:var(--red)">${esc(n.reason)}</span> — 감지 키워드: <code style="color:var(--red)">${esc(n.matched)}</code><br>
+          게시물: "${esc(n.itemTitle)}" &nbsp;|&nbsp; 해제일: <strong>${banDateStr(n.banUntil)}</strong>
+          <div style="margin-top:8px">
+            <button class="btn btn-green btn-sm" onclick="unbanUser('${n.userId=== currentUser.id ? '' : ''}');adminTab='bans';navigate('admin')">밴 관리로 이동</button>
+          </div>
+        </div>
+        <div class="notifTime">${timeAgo(n.createdAt)}</div>
+      </div>
+      ${!n.read?`<div class="notifUnreadDot"></div>`:''}
+    </div>`;
+  }
+  if (n.type === 'badge_earned') {
+    const b = BADGES.find(x=>x.id===n.badgeId);
+    return `<div class="notifItem ${n.read?'':'unread'}">
+      <div class="notifIcon">${n.badgeEmoji||'🏅'}</div>
+      <div class="notifBody">
+        <div class="notifTitle">새 배지 획득!</div>
+        <div class="notifMsg">
+          <span class="badge ${b?b.cls:''}" style="display:inline-flex;margin-bottom:4px">${n.badgeEmoji} ${esc(n.badgeName)}</span><br>
+          ${n.badgeId==='passion'?'링클을 1시간 이상 이용하셨습니다. 열정 가득한 회원이 되셨어요! 🎉':'배지가 부여되었습니다.'}
+        </div>
+        <div class="notifTime">${timeAgo(n.createdAt)}</div>
+      </div>
+      ${!n.read?`<div class="notifUnreadDot"></div>`:''}
+    </div>`;
+  }
+  return '';
+}
+
+function clearAllNotifs() {
+  const notifs = DB.get('notifications').filter(n => n.userId !== currentUser.id);
+  DB.set('notifications', notifs);
+  updateBell();
+  renderNotifs();
+  toast('알림 전체 삭제 완료');
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function timeAgo(ts) {
+  const diff = Date.now()-ts;
+  if (diff < 60000) return '방금 전';
+  if (diff < 3600000) return Math.floor(diff/60000)+'분 전';
+  if (diff < 86400000) return Math.floor(diff/3600000)+'시간 전';
+  if (diff < 2592000000) return Math.floor(diff/86400000)+'일 전';
+  return new Date(ts).toLocaleDateString('ko-KR');
+}
+
+function strColor(str) {
+  let hash = 0;
+  for (let c of str) hash = c.charCodeAt(0)+((hash<<5)-hash);
+  const h = hash % 360;
+  return `hsl(${h},60%,40%), hsl(${(h+60)%360},60%,30%)`;
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+initDB();
+checkInviteUrl(); // Check for invite token before anything
+
+// ═══════════════════════════════════════════════
+// I18N — 다국어 지원
+// ═══════════════════════════════════════════════
+const I18N = {
+  ko: {
+    login:'로그인', register:'회원가입', id:'아이디', pw:'비밀번호', pwConfirm:'비밀번호 확인',
+    nick:'닉네임', loginBtn:'로그인', regBtn:'회원가입', langLabel:'언어',
+    loginTitle:'링크 & 파일 저장소 플랫폼',
+    idPlaceholder:'아이디 입력', pwPlaceholder:'비밀번호 입력',
+    nickPlaceholder:'닙네임 입력', idHint:'아이디 (영문+숫자, 4~20자)',
+    translateMsg:'번역 보기', translating:'번역 중...',
+    chatSend:'전송', canvaView:'게시물 보기', canvaOpen:'Canva에서 열기',
+    postBy:'게시물', publicRepo:'공개 저장소',
+  },
+  en: {
+    login:'Sign In', register:'Sign Up', id:'Username', pw:'Password', pwConfirm:'Confirm Password',
+    nick:'Nickname', loginBtn:'Sign In', regBtn:'Sign Up', langLabel:'Language',
+    loginTitle:'Link & File Storage Platform',
+    idPlaceholder:'Enter username', pwPlaceholder:'Enter password',
+    nickPlaceholder:'Enter nickname', idHint:'Username (letters+numbers, 4~20 chars)',
+    translateMsg:'Translate', translating:'Translating...',
+    chatSend:'Send', canvaView:'View Post', canvaOpen:'Open in Canva',
+    postBy:'Post by', publicRepo:'Public Repository',
+  },
+  ja: {
+    login:'ログイン', register:'新規登録', id:'ユーザーID', pw:'パスワード', pwConfirm:'パスワード確認',
+    nick:'ニックネーム', loginBtn:'ログイン', regBtn:'登録', langLabel:'言語',
+    loginTitle:'リンク & ファイルストレージ',
+    idPlaceholder:'IDを入力', pwPlaceholder:'パスワードを入力',
+    nickPlaceholder:'ニックネームを入力', idHint:'ID（英数字 4〜20文字）',
+    translateMsg:'翻訳を表示', translating:'翻訳中...',
+    chatSend:'送信', canvaView:'投稿を見る', canvaOpen:'Canvaで開く',
+    postBy:'投稿', publicRepo:'公開リポジトリ',
+  },
+  zh: {
+    login:'登录', register:'注册', id:'用户名', pw:'密码', pwConfirm:'确认密码',
+    nick:'昵称', loginBtn:'登录', regBtn:'注册', langLabel:'语言',
+    loginTitle:'链接 & 文件存储平台',
+    idPlaceholder:'请输入用户名', pwPlaceholder:'请输入密码',
+    nickPlaceholder:'请输入昵称', idHint:'用户名（字母+数字，4~20位）',
+    translateMsg:'查看翻译', translating:'翻译中...',
+    chatSend:'发送', canvaView:'查看帖子', canvaOpen:'在Canva中打开',
+    postBy:'帖子', publicRepo:'公开仓库',
+  }
+};
+
+function getLang() {
+  return localStorage.getItem('linkle_lang') || 'ko';
+}
+function setLang(lang) {
+  localStorage.setItem('linkle_lang', lang);
+  applyLang();
+  // Sync selectors
+  const sel = document.getElementById('globalLangSelect');
+  if (sel) sel.value = lang;
+  const ssel = document.getElementById('sidebarLangSelect');
+  if (ssel) ssel.value = lang;
+}
+function t(key) {
+  const lang = getLang();
+  return (I18N[lang] && I18N[lang][key]) || (I18N['ko'] && I18N['ko'][key]) || key;
+}
+
+function applyLang() {
+  const lang = getLang();
+  const dict = I18N[lang] || I18N['ko'];
+  // Sync sidebar selector
+  const ssel = document.getElementById('sidebarLangSelect');
+  if (ssel) ssel.value = lang;
+  // Auth screen labels
+  document.querySelectorAll('.tabBtn').forEach((b,i) => {
+    if (i===0) b.textContent = dict.login;
+    if (i===1) b.textContent = dict.register;
+  });
+  // Login form labels
+  const loginIdLabel = document.querySelector('#loginForm label:first-child');
+  if (loginIdLabel) loginIdLabel.textContent = dict.id;
+  const loginLabels = document.querySelectorAll('#loginForm label');
+  if (loginLabels[0]) loginLabels[0].textContent = dict.id;
+  if (loginLabels[1]) loginLabels[1].textContent = dict.pw;
+  const loginIdInput = document.getElementById('loginId');
+  if (loginIdInput) loginIdInput.placeholder = dict.idPlaceholder;
+  const loginPwInput = document.getElementById('loginPw');
+  if (loginPwInput) loginPwInput.placeholder = dict.pwPlaceholder;
+  const loginBtn = document.querySelector('#loginForm .btnPrimary');
+  if (loginBtn) loginBtn.textContent = dict.loginBtn;
+  // Register form
+  const regLabels = document.querySelectorAll('#registerForm label');
+  if (regLabels[0]) regLabels[0].textContent = dict.idHint;
+  if (regLabels[1]) regLabels[1].textContent = dict.nick;
+  if (regLabels[2]) regLabels[2].textContent = dict.pw;
+  if (regLabels[3]) regLabels[3].textContent = dict.pwConfirm;
+  const regIdInput = document.getElementById('regId');
+  if (regIdInput) regIdInput.placeholder = dict.idPlaceholder;
+  const regNickInput = document.getElementById('regNick');
+  if (regNickInput) regNickInput.placeholder = dict.nickPlaceholder;
+  const regBtn = document.querySelector('#registerForm .btnPrimary');
+  if (regBtn) regBtn.textContent = dict.regBtn;
+  // Subtitle
+  const subtitle = document.querySelector('.authLogo p');
+  if (subtitle) subtitle.textContent = dict.loginTitle;
+}
+
+// Apply saved language on page load
+(function() {
+  const saved = getLang();
+  const sel = document.getElementById('globalLangSelect');
+  if (sel) sel.value = saved;
+  const ssel = document.getElementById('sidebarLangSelect');
+  if (ssel) ssel.value = saved;
+  applyLang();
+})();
+
+// ═══════════════════════════════════════════════
+// CANVA POST VIEWER
+// ═══════════════════════════════════════════════
+function isCanvaUrl(url) {
+  try { return new URL(url).hostname.includes('canva.com'); } catch { return false; }
+}
+
+function getCanvaEmbedUrl(url) {
+  // Canva share/design URL → embed URL
+  // https://www.canva.com/design/XXXXX/view → https://www.canva.com/design/XXXXX/view?embed
+  try {
+    const u = new URL(url);
+    if (u.pathname.includes('/design/')) {
+      // Extract /design/ID
+      const match = u.pathname.match(/\/design\/([^/]+)/);
+      if (match) {
+        return `https://www.canva.com/design/${match[1]}/view?embed`;
+      }
+    }
+    // If it's already a view link
+    return url + (url.includes('?') ? '&embed' : '?embed');
+  } catch { return url; }
+}
+
+function openCanvaPost(url, title, ownerName) {
+  document.getElementById('canvaPostTitle').textContent = title;
+  document.getElementById('canvaPostOwner').textContent = ownerName;
+  document.getElementById('canvaOpenBtn').onclick = () => openLink(url);
+  
+  const embedUrl = getCanvaEmbedUrl(url);
+  document.getElementById('canvaPostContent').innerHTML = `
+    <div style="font-size:12px;color:var(--text3);margin-bottom:8px">🎨 캔바 게시물 — ${esc(ownerName)}님의 디자인</div>
+    <iframe class="canvaPostEmbed" 
+      src="${esc(embedUrl)}" 
+      allowfullscreen="allowfullscreen" 
+      allow="fullscreen"
+      loading="lazy"
+      title="${esc(title)}">
+    </iframe>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px">⚠️ 임베드가 보이지 않으면 'Canva에서 열기' 버튼을 이용하세요.</div>
+  `;
+  openModal('modalCanvaPost');
+}
+
+// ═══════════════════════════════════════════════
+// AUTO TRANSLATE (Google Translate free endpoint)
+// ═══════════════════════════════════════════════
+function hasKorean(text) {
+  return /[\uAC00-\uD7A3]/.test(text);
+}
+function hasEnglish(text) {
+  return /[a-zA-Z]{3,}/.test(text);
+}
+function detectLang(text) {
+  if (hasKorean(text)) return 'ko';
+  return 'en';
+}
+
+async function translateText(text, targetLang) {
+  try {
+    const res = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`
+    );
+    if (!res.ok) throw new Error('fail');
+    const data = await res.json();
+    // data[0] is array of [translated, original, ...]
+    return data[0].map(item => item[0]).join('');
+  } catch {
+    return null;
+  }
+}
+
+async function translateMessage(msgId, text, targetLang, btnEl) {
+  const div = document.getElementById('trans_' + msgId);
+  if (!div) return;
+  if (div.dataset.shown === '1') {
+    div.style.display = div.style.display === 'none' ? '' : 'none';
+    btnEl.textContent = div.style.display === 'none' ? t('translateMsg') : '번역 숨기기';
+    return;
+  }
+  btnEl.textContent = t('translating');
+  btnEl.disabled = true;
+  const result = await translateText(text, targetLang);
+  btnEl.disabled = false;
+  if (result) {
+    div.textContent = result;
+    div.style.display = '';
+    div.dataset.shown = '1';
+    btnEl.textContent = '번역 숨기기';
+  } else {
+    btnEl.textContent = t('translateMsg');
+    toast('번역에 실패했습니다', 'err');
+  }
+}
+
+function shouldShowTranslate(text) {
+  const uiLang = getLang();
+  if (uiLang === 'ko') return false; // Korean UI, no translate needed for Korean text
+  const textLang = detectLang(text);
+  return textLang !== uiLang; // show translate if text language != UI language
+}
+
+// Close team tab listener to sync
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') {
+    document.querySelectorAll('.modalOverlay.open').forEach(m=>m.classList.remove('open'));
+  }
+});
+</script>
+</body>
+</html>

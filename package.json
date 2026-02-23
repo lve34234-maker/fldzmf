@@ -1,0 +1,13 @@
+{
+  "name": "linkle",
+  "version": "1.0.0",
+  "description": "링클 — 링크 & 파일 저장소 플랫폼",
+  "private": true,
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve . --listen 3000"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
